@@ -24,7 +24,7 @@ function toProfile<T extends { password: string | null }>({ password, ...user }:
 
 // GET /api/users/profile
 export async function GET(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
 
 // PUT /api/users/profile
 export async function PUT(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

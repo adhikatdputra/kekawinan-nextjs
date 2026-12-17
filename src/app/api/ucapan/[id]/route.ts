@@ -23,7 +23,7 @@ async function getOwnedUcapan(id: string, userId: string, level: string) {
 
 // GET /api/ucapan/:id
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 
 // PUT /api/ucapan/:id
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -77,7 +77,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
 // DELETE /api/ucapan/:id
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

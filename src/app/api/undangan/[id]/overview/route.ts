@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> }
 
 // GET /api/undangan/:id/overview — stats: total tamu, hadir, tidak hadir
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

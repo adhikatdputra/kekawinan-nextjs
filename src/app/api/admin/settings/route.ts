@@ -8,7 +8,7 @@ const ALLOWED_KEYS = ['credit_value', 'min_withdrawal']
 
 // GET /api/admin/settings — ambil semua settings + 5 log terakhir per key
 export async function GET(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
 
 // PATCH /api/admin/settings — update satu atau lebih setting, auto-log perubahan
 export async function PATCH(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 

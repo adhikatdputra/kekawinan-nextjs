@@ -106,11 +106,15 @@ export default function ThemeAdminPage() {
     placeholderData: keepPreviousData,
   });
 
-  const { data: componentOptions } = useQuery({
+  const { data: components, refetch: refetchComponents } = useQuery({
     queryKey: ["theme-components-select"],
     queryFn: themeComponentsApi.getAll,
-    select: (res) => res.data.data as { id: string; name: string }[],
+    // "Kelola components" opens in another tab, so pick up what was added there
+    refetchOnWindowFocus: "always",
+    select: (res) => res.data.data as { id: string; name: string; isUsed: boolean }[],
   });
+  // Only components without a theme yet, plus the one the edited theme already uses
+  const componentOptions = components?.filter((c) => !c.isUsed || c.name === selectedItem?.componentName);
 
   const resetForm = () => {
     setName("");
@@ -145,6 +149,7 @@ export default function ThemeAdminPage() {
     deleteTheme(selectedItem?.id as string, {
       onSuccess: () => {
         refetch();
+        refetchComponents();
         setIsOpenDelete(false);
         setSelectedItem(null);
       },
@@ -193,6 +198,7 @@ export default function ThemeAdminPage() {
             setIsOpen(false);
             setSelectedItem(null);
             refetch();
+            refetchComponents();
             resetForm();
           },
         }
@@ -203,6 +209,7 @@ export default function ThemeAdminPage() {
           setIsOpen(false);
           setSelectedItem(null);
           refetch();
+          refetchComponents();
           resetForm();
         },
       });
@@ -401,19 +408,23 @@ export default function ThemeAdminPage() {
                   Kelola components
                 </Link>
               </div>
-              {(componentOptions?.length ?? 0) > 0 ? (
+              {componentOptions?.length ? (
                 <Select value={componentName} onValueChange={setComponentName}>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Pilih component..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {componentOptions!.map((c) => (
+                    {componentOptions.map((c) => (
                       <SelectItem key={c.id} value={c.name}>
                         <code>{c.name}</code>
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+              ) : components?.length ? (
+                <p className="text-sm text-amber-600">
+                  Semua component sudah dipakai tema lain. Tambahkan yang baru lewat Kelola components.
+                </p>
               ) : (
                 <div className="flex flex-col gap-1">
                   <Input

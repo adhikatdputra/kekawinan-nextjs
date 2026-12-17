@@ -4,10 +4,12 @@ import { prisma } from '@/lib/prisma'
 import { sendResetPasswordEmail } from '@/lib/mailer'
 import { ok, badRequest, serverError } from '@/lib/api-response'
 
-function getSiteUrl(request: NextRequest) {
-  const host = request.headers.get('host') ?? 'localhost:3000'
-  const proto = host.startsWith('localhost') ? 'http' : 'https'
-  return `${proto}://${host}`
+// Never built from the request's Host header: a forged one would put another
+// site's address, along with a working reset token, into the user's email.
+function getSiteUrl() {
+  if (process.env.NODE_ENV === 'development') return 'http://localhost:3000'
+  if (process.env.VERCEL_ENV === 'preview') return `https://${process.env.VERCEL_URL}`
+  return 'https://www.kekawinan.com'
 }
 
 export async function POST(request: NextRequest) {
@@ -36,7 +38,7 @@ export async function POST(request: NextRequest) {
         },
       })
 
-      const resetLink = `${getSiteUrl(request)}/auth/reset-password?token=${resetEntry.token}`
+      const resetLink = `${getSiteUrl()}/auth/reset-password?token=${resetEntry.token}`
       // Fire and forget — don't await so response is not delayed by SMTP
       sendResetPasswordEmail(user.email, resetLink).catch(console.error)
     }

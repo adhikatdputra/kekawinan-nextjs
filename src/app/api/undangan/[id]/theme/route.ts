@@ -14,7 +14,7 @@ type Params = { params: Promise<{ id: string }> }
 // Ini bukan jalur ganti tema: kalau tema sudah terpasang request ditolak, dan
 // pindah tema tetap lewat duplicate supaya perhitungan credit-nya jelas.
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

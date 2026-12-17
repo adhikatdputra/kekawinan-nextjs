@@ -6,7 +6,7 @@ import { isActiveCollaborator } from '@/lib/undangan-access'
 
 // DELETE /api/tamu/bulk-delete
 export async function DELETE(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

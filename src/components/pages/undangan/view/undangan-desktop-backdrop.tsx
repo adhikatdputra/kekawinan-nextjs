@@ -29,6 +29,14 @@ const THEME_DECOR: Record<string, Decor> = {
   theme13: { accent: "#F48FB1", images: [] },
   theme14: { accent: "#C8C1F0", images: [] },
   theme15: { accent: "#D4B060", images: [{ src: "/images/theme3/daunkiri.png", at: "bl" }, { src: "/images/theme3/bunga.png", at: "br" }] },
+  theme26: {
+    accent: "var(--color-tuscan-cream)",
+    fallbackImage: "/images/theme26/villa.webp",
+    images: [
+      { src: "/images/theme26/kanopi.webp", at: "tl" },
+      { src: "/images/theme26/bingkai.webp", at: "br" },
+    ],
+  },
   theme25: {
     accent: "var(--color-garden-blush)",
     fallbackImage: "/images/theme25/taman.webp",

@@ -5,7 +5,7 @@ import { ok, badRequest, forbidden, notFound, serverError } from '@/lib/api-resp
 
 // PUT /api/admin/master-data/theme-components/[id]
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
@@ -41,7 +41,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
 // DELETE /api/admin/master-data/theme-components/[id]
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 

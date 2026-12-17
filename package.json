@@ -17,6 +17,7 @@
     "test:blog": "tsx scripts/test-blog.ts",
     "test:invitation-text": "tsx scripts/test-invitation-text.ts",
     "test:google-calendar": "tsx scripts/test-google-calendar.ts",
+    "test:admin-access": "tsx scripts/test-admin-access.ts",
     "migrate-data": "tsx scripts/migrate-data.ts"
   },
   "dependencies": {

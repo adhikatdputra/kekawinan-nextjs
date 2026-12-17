@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> }
 
 // PUT /api/tamu/:id/send — mark tamu as WhatsApp sent
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

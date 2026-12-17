@@ -230,19 +230,20 @@ export default function UndanganView({
     content?.title?.trim() ||
     [content?.nameFemale, content?.nameMale].filter(Boolean).join(" & ");
 
+  const fullWidth = undanganData.theme?.componentName?.toLowerCase() === "theme27";
   // Desktop: invitation column pinned to the right (so the theme's fixed
   // music/gift buttons sit on it), cover photo + names fill the left.
   // Below lg: the column stays centered as before.
   return (
     <>
       {/* Shown while the theme loads too, so the left half isn't blank */}
-      <UndanganDesktopBackdrop
+      {!fullWidth && <UndanganDesktopBackdrop
         componentName={undanganData.theme?.componentName}
         imgBg={content?.imgBg}
         couple={couple}
         dateWedding={content?.dateWedding}
-      />
-      <div className="max-w-[450px] mx-auto lg:mr-0 lg:w-[450px] overflow-x-hidden">
+      />}
+      <div className={fullWidth ? "w-full" : "max-w-[450px] mx-auto lg:mr-0 lg:w-[450px] overflow-x-hidden"}>
         {ThemeComponent && undanganData ? (
           <ThemeComponent
             undanganData={undanganData}

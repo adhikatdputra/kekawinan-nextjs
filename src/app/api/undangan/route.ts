@@ -11,7 +11,7 @@ import { defaultExpiredDate } from '@/lib/undangan-expiry'
 // - User: returns only their own undangans
 // - Admin: returns all undangans with user info, supports search & pagination
 export async function GET(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
 // - Regular user: wajib punya credit AVAILABLE, themeId & packageType diambil dari credit
 // - Admin: bisa buat undangan tanpa credit (bypass), kirim themeId & packageType manual
 export async function POST(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

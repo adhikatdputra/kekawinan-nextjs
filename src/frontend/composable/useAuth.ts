@@ -1,65 +1,39 @@
-import { useAtomValue, useSetAtom } from "jotai";
-import { expiresInAtom, isAuthenticatedAtom, tokenAtom, userAtom } from "../state/auth";
 import { User } from "../interface/user";
 import Cookies from "js-cookie";
 import CryptoJS from "crypto-js";
 import { COOKIE_SECURE } from "../../lib/config";
 
+// The session itself is an HttpOnly cookie only the server can read. These
+// cookies are hints for what to show (name, menus) and expire along with it.
+const HINT_COOKIES = ["userData", "expiresIn", "isAuthenticated", "fullname"];
+
+export function clearLoginHints() {
+  HINT_COOKIES.forEach((name) => Cookies.remove(name));
+}
+
 export const useAuth = () => {
-  const atomUser = useAtomValue(userAtom);
-  const atomExpiresIn = useAtomValue(expiresInAtom);
-  const atomIsAuthenticated = useAtomValue(isAuthenticatedAtom);
-  const atomToken = useAtomValue(tokenAtom);
-  const setUser = useSetAtom(userAtom);
-  const setExpiresIn = useSetAtom(expiresInAtom);
-  const setIsAuthenticated = useSetAtom(isAuthenticatedAtom);
-  const setToken = useSetAtom(tokenAtom);
-  const expiredCookies = 30;
-
-  const setAuth = (user: User, expiresIn: string) => {
-    setUser(user);
-    setIsAuthenticated(true);
-    setExpiresIn(expiresIn);
-    setToken(user.token);
-
-    Cookies.set(
-      "isAuthenticated",
-      CryptoJS.AES.encrypt("true", "isAuthenticated").toString(),
-      {
-        expires: expiredCookies,
-        secure: COOKIE_SECURE,
-      }
-    );
+  const setAuth = ({ id, email, fullname, level, exp_token }: User) => {
+    const expires = new Date(exp_token * 1000);
+    const options = { expires, secure: COOKIE_SECURE };
+    const user = { id, email, fullname, level };
+    Cookies.set("isAuthenticated", "true", options);
     Cookies.set(
       "userData",
       CryptoJS.AES.encrypt(JSON.stringify(user), "userData").toString(),
-      {
-        expires: expiredCookies,
-        secure: COOKIE_SECURE,
-      }
+      options
     );
-    Cookies.set("expiresIn", expiresIn, {
-      expires: expiredCookies,
-      secure: COOKIE_SECURE,
-    });
-    Cookies.set("token", user.token, {
-      expires: expiredCookies,
-      secure: COOKIE_SECURE,
-    });
-    Cookies.set("fullname", user.fullname, {
-      expires: expiredCookies,
-      secure: COOKIE_SECURE,
-    });
+    Cookies.set("expiresIn", expires.toISOString(), options);
+    Cookies.set("fullname", fullname ?? "", options);
   };
 
   const getUser = () => {
     if (typeof window !== "undefined") {
       const userData = Cookies.get("userData");
       if (userData) {
-        const decryptedData = CryptoJS.AES.decrypt(userData, "userData");
-        const decryptedString = decryptedData.toString(CryptoJS.enc.Utf8);
         try {
-          return JSON.parse(decryptedString);
+          return JSON.parse(
+            CryptoJS.AES.decrypt(userData, "userData").toString(CryptoJS.enc.Utf8)
+          );
         } catch (error) {
           console.error("Error decoding user data:", error);
           return null;
@@ -79,62 +53,31 @@ export const useAuth = () => {
   };
 
   const setUserName = (name: string) => {
+    const expiresIn = Cookies.get("expiresIn");
     Cookies.set("fullname", name, {
-      expires: expiredCookies,
+      expires: expiresIn ? new Date(expiresIn) : undefined,
       secure: COOKIE_SECURE,
     });
   };
 
-  const getExpiresIn = () => {
-    return Cookies.get("expiresIn") || atomExpiresIn;
-  };
-
-  const getToken = () => {
-    return Cookies.get("token") || atomToken;
-  };
-
+  // Every hint must be there and unexpired. Older logins kept these cookies for
+  // 30 days while the session ended after 7, which looked like a broken login.
   const isAuthenticated = () => {
-    if (typeof window !== "undefined") {
-      const isAuthenticated = Cookies.get("isAuthenticated");
-      if (isAuthenticated) {
-        try {
-          const decryptedIsAuthenticated = CryptoJS.AES.decrypt(
-            isAuthenticated,
-            "isAuthenticated"
-          );
-          const decryptedString =
-            decryptedIsAuthenticated.toString(CryptoJS.enc.Utf8) ||
-            atomIsAuthenticated;
-          return decryptedString === "true";
-        } catch (error) {
-          console.error("Error decoding isAuthenticated:", error);
-          return false;
-        }
-      }
-    }
-    return false;
-  };
-
-  const removeAuth = () => {
-    Cookies.remove("userData");
-    Cookies.remove("expiresIn");
-    Cookies.remove("isAuthenticated");
-    Cookies.remove("token");
-    Cookies.remove("fullname");
-    setUser(null);
-    setExpiresIn(null);
-    setIsAuthenticated(false);
-    setToken(null);
+    if (typeof window === "undefined") return false;
+    const expiresIn = Cookies.get("expiresIn");
+    return (
+      !!Cookies.get("isAuthenticated") &&
+      !!expiresIn &&
+      new Date(expiresIn) > new Date() &&
+      !!getUser()
+    );
   };
 
   return {
-    user: atomUser,
     setAuth,
     getUser,
-    getExpiresIn,
-    removeAuth,
+    removeAuth: clearLoginHints,
     isAuthenticated,
-    getToken,
     getUserName,
     setUserName,
     isAdmin,

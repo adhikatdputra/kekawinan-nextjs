@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> }
 
 // PUT /api/tamu/bulk-log/:id — update log row
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -66,7 +66,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
 // DELETE /api/tamu/bulk-log/:id — delete log row
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

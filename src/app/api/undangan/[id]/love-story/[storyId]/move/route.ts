@@ -10,7 +10,7 @@ type Params = { params: Promise<{ id: string; storyId: string }> }
 // PATCH /api/undangan/:id/love-story/:storyId/move
 // Body: { direction: 'up' | 'down' }
 export async function PATCH(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

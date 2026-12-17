@@ -24,7 +24,7 @@ function resolveGallery(item: { image: string | null; [key: string]: unknown }) 
 
 // GET /api/undangan/:id/gallery — list gallery items sorted by rank
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 // POST /api/undangan/:id/gallery — add a gallery image (pass Cloudinary URL after uploading via /api/upload)
 // Auto-assigns rank = current count + 1
 export async function POST(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

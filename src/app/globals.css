@@ -183,6 +183,9 @@
   --color-brand-leaf: #34734c;
   --color-brand-line: #d7e2d8;
   --color-brand-cream: #fffdf5;
+  --color-village-paper: #fff5d8;
+  --color-village-wood: #532f18;
+  --color-village-honey: #ffb33b;
   --color-adat-paper: #fff6e3;
   --color-adat-ink: #45261e;
   --color-minang-maroon: #590e1a;
@@ -193,10 +196,6 @@
   --color-jogja-teal: #103e3c;
   --color-jogja-gold: #f6d99c;
   --color-jogja-brass: #997039;
-  --color-garden-ivy: #204c40;
-  --color-garden-rose: #883b50;
-  --color-garden-blush: #fae9e2;
-  --color-garden-gold: #b18146;
   --color-adat-accent: var(--adat-accent);
   --color-adat-trim: var(--adat-trim);
   --color-adat-line: var(--adat-line);
@@ -261,6 +260,34 @@
   --color-theme16-dark: var(--theme16-dark);
 }
 
+@theme {
+  --color-garden-ivy: #204c40;
+  --color-garden-rose: #883b50;
+  --color-garden-blush: #fae9e2;
+  --color-garden-gold: #b18146;
+  --color-garden-paper: var(--color-brand-cream);
+  --color-garden-ink: var(--color-brand-ink);
+  --color-tuscan-cream: #fff5e5;
+  --color-tuscan-gold: #c98b79;
+  --color-tuscan-clay: #b95438;
+  --color-tuscan-rust: #953d26;
+  --color-tuscan-orange: #ed923d;
+  --color-tuscan-espresso: #572e22;
+  --color-tuscan-pink: #ff9ba1;
+}
+
+@utility garden-tuscan {
+  --butterfly-second: var(--color-tuscan-pink);
+  --color-garden-ivy: var(--color-tuscan-rust);
+  --color-garden-rose: var(--color-tuscan-espresso);
+  --color-garden-blush: #f9e3ce;
+  --color-garden-gold: var(--color-tuscan-gold);
+  --color-garden-paper: var(--color-tuscan-cream);
+  --color-garden-ink: var(--color-tuscan-espresso);
+  --adat-accent: var(--color-tuscan-rust);
+  --adat-line: var(--color-tuscan-gold);
+}
+
 @utility container {
   @apply mx-auto px-4 md:px-6 lg:px-8;
 }
@@ -286,6 +313,54 @@
 @keyframes garden-wing {
   from { transform: rotateY(8deg); }
   to { transform: rotateY(74deg); }
+}
+
+@utility village-action {
+  @apply inline-flex min-h-12 items-center justify-center rounded-2xl border-2 border-village-wood bg-linear-to-b from-brand-yellow to-village-honey px-5 py-2 text-center font-bold text-village-wood shadow-[0_4px_0_var(--color-village-wood)] hover:brightness-105 active:translate-y-1 active:shadow-none;
+}
+
+@keyframes village-wave {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes village-feed {
+  0%, 28%, 57%, 83%, 100% { background-position-x: 0%; }
+  14%, 42%, 70% { background-position-x: 100%; }
+  89% { background-position-x: 50%; }
+}
+
+@keyframes village-roam {
+  0%, 100% { transform: translate(-80px, 0) scaleX(1); }
+  42%, 49.99% { transform: translate(80px, -15px) scaleX(1); }
+  50% { transform: translate(80px, -15px) scaleX(-1); }
+  92%, 99.99% { transform: translate(-80px, 0) scaleX(-1); }
+}
+
+@keyframes village-firework {
+  0% { transform: scale(.05); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(14px) scale(1); opacity: 0; }
+}
+
+@keyframes tuscan-canopy {
+  40% { transform: translateY(4%) scale(1.06) rotate(-2deg); }
+  75% { transform: translateY(-10%) scale(1.14) rotate(1deg); }
+  100% { transform: translateY(-6%) scale(1.08); }
+}
+
+@keyframes tuscan-bloom {
+  35% { transform: translateY(-4%) scale(1.04) rotate(1deg); }
+  72% { transform: translateY(3%) scale(1.13) rotate(-1deg); }
+  100% { transform: scale(1.06); }
+}
+
+@keyframes tuscan-petal {
+  0% { transform: translate(0, -2rem) rotate(0deg); opacity: 0; }
+  12% { opacity: .9; }
+  36% { transform: translate(2rem, 32svh) rotate(140deg) rotateX(55deg); }
+  68% { transform: translate(-1rem, 66svh) rotate(260deg) rotateX(120deg); opacity: .8; }
+  100% { transform: translate(2rem, 100svh) rotate(400deg) rotateX(180deg); opacity: 0; }
 }
 
 @keyframes adat-canopy {

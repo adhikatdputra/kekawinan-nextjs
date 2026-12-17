@@ -9,6 +9,7 @@ import { IconLoader2, IconEye, IconEyeOff, IconArrowLeft, IconShieldCheck } from
 import { useMutation } from "@tanstack/react-query";
 import { useSearchParams, useRouter } from "next/navigation";
 import authApi from "@/frontend/api/auth";
+import { clearLoginHints } from "@/frontend/composable/useAuth";
 import toast from "react-hot-toast";
 
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
@@ -32,6 +33,7 @@ function ResetPasswordForm() {
     mutationFn: ({ token, new_password }: { token: string; new_password: string }) =>
       authApi.resetPassword(token, new_password),
     onSuccess: () => {
+      clearLoginHints(); // the reset ended every session of this account
       setSuccess(true);
       toast.success("Password berhasil diubah!");
       setTimeout(() => router.push("/auth/login"), 2000);

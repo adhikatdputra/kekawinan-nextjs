@@ -16,7 +16,7 @@ const MAX_AUDIO_SIZE_BYTES = 10 * 1024 * 1024  // 10 MB
  * Requires: Bearer token
  */
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   let formData: FormData

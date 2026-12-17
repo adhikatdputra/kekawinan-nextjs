@@ -29,7 +29,7 @@ async function getAccessibleUndangan(id: string, userId: string, level: string) 
 
 // GET /api/undangan/:id — full detail with all relations
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -83,7 +83,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 
 // PUT /api/undangan/:id
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -156,7 +156,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 // DELETE /api/undangan/:id
 // Cascade delete handles content, gift, gallery, ucapan, tamu (via DB constraints)
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

@@ -7,7 +7,7 @@ import { ok, forbidden, serverError } from '@/lib/api-response'
 // POST /api/admin/undangan/remove-expired — mark expired undangans as REMOVED
 // Admin only
 export async function POST(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')

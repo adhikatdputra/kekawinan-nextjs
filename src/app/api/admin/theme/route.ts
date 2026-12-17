@@ -8,7 +8,7 @@ import { parseThemeSeoFields, revalidateTheme } from '@/lib/queries/revalidate-t
 
 // GET /api/admin/theme — paginated theme list (all, including inactive)
 export async function GET(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
 // POST /api/admin/theme — create a new theme
 // Upload thumbnail first via /api/upload, then pass the returned URL here.
 export async function POST(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 

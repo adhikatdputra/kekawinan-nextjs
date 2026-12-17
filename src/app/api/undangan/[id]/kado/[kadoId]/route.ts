@@ -27,7 +27,7 @@ function resolveKado(kado: Record<string, unknown>) {
 
 // GET /api/undangan/:id/kado/:kadoId
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 // PUT /api/undangan/:id/kado/:kadoId — partial update (only provided fields are changed)
 // Pass thumbnail as a Cloudinary URL string. To clear thumbnail, pass null.
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -76,7 +76,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
 // DELETE /api/undangan/:id/kado/:kadoId
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

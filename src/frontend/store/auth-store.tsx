@@ -3,12 +3,14 @@ import authApi from "../api/auth";
 import { LoginBody } from "../interface/auth";
 import { User } from "../interface/user";
 import { useAuth } from "@/frontend/composable/useAuth";
-import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
+
+// A full page load: the router may hold redirects prefetched before the session
+// changed, and the query cache may hold the previous account's data.
+const openFresh = (path: string) => window.location.assign(path);
 
 export default function AuthStore() {
   const { removeAuth, setAuth } = useAuth();
-  const router = useRouter();
 
   const login = useMutation({
     mutationFn: (data: LoginBody) => authApi.login(data),
@@ -16,21 +18,24 @@ export default function AuthStore() {
       const user: User = data.data.data;
       if (data.data.success) {
         toast.success("Login berhasil");
-        const expiresIn = new Date(user.exp_token * 1000).toISOString();
-        setAuth(user, expiresIn);
-        router.push("/user/undangan-list");
+        setAuth(user);
+        openFresh("/user/undangan-list");
       } else {
         toast.error("Email/Password anda salah, silahkan coba lagi atau lupa password");
       }
     },
     onError: (error: unknown) => {
-      const status = (error as { response?: { status?: number } })?.response?.status;
+      const response = (error as { response?: { status?: number; data?: { message?: string } } })?.response;
+      const status = response?.status;
+      const message = response?.data?.message;
       toast.error(
         status === 401
           ? "Email/Password anda salah, silahkan coba lagi atau lupa password"
           : status === 403
             ? "Akun kamu sedang tidak aktif."
-            : "Login gagal. Cek koneksi internetmu lalu coba lagi."
+            : status === 429
+              ? message ?? "Terlalu banyak percobaan login. Coba lagi nanti."
+              : "Login gagal. Cek koneksi internetmu lalu coba lagi."
       );
     },
   });
@@ -41,9 +46,8 @@ export default function AuthStore() {
       const user: User = data.data.data;
       if (data.data.success) {
         toast.success("Login berhasil");
-        const expiresIn = new Date(user.exp_token * 1000).toISOString();
-        setAuth(user, expiresIn);
-        router.push("/user/undangan-list");
+        setAuth(user);
+        openFresh("/user/undangan-list");
       } else {
         toast.error(data.data.message ?? "Login dengan Google gagal. Coba lagi.");
       }
@@ -58,10 +62,17 @@ export default function AuthStore() {
     },
   });
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await authApi.logout();
+    } catch {
+      // The session is still alive on the server, so don't pretend otherwise
+      toast.error("Gagal keluar. Cek koneksi internetmu lalu coba lagi.");
+      return;
+    }
     toast.success("Logout berhasil");
     removeAuth();
-    router.push("/");
+    openFresh("/");
   };
 
   return { login, googleLogin, logout };

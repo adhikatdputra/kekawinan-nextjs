@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
+import { clearSession } from '@/lib/jwt'
 import { ok, badRequest, serverError } from '@/lib/api-response'
 
 export async function POST(request: NextRequest) {
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
     // Invalidate all reset tokens for this user
     await prisma.resetPassword.deleteMany({ where: { userId: resetEntry.userId } })
 
-    return ok(null, 'Password has been reset successfully')
+    return clearSession(ok(null, 'Password has been reset successfully'))
   } catch {
     return serverError()
   }

@@ -7,7 +7,7 @@ type Params = { params: Promise<{ id: string; collabId: string }> }
 
 // PATCH /api/undangan/:id/collaborators/:collabId — Owner only, change role
 export async function PATCH(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   const { id: undanganId, collabId } = await params
@@ -45,7 +45,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
 // DELETE /api/undangan/:id/collaborators/:collabId — Owner only
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   const { id: undanganId, collabId } = await params

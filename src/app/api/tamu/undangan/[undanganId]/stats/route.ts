@@ -8,7 +8,7 @@ type Params = { params: Promise<{ undanganId: string }> }
 
 // GET /api/tamu/undangan/:undanganId/stats — WA send / read / confirm summary
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

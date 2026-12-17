@@ -9,7 +9,7 @@ type Params = { params: Promise<{ id: string }> }
 
 // PATCH /api/ucapan/:id/show — toggle ucapan visibility on public invitation page
 export async function PATCH(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

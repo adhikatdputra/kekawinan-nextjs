@@ -10,7 +10,7 @@ type Params = { params: Promise<{ id: string }> }
 
 // GET /api/undangan/[id]/qr-download — Owner only (id = permalink/slug)
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   const { id: slug } = await params
@@ -59,7 +59,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 
 // POST /api/undangan/[id]/qr-download — download QR for selected tamu ids
 export async function POST(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   const { id: slug } = await params

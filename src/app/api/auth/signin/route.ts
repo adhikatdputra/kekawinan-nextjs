@@ -1,8 +1,9 @@
 import { NextRequest } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
-import { signAccessToken, signRefreshToken, decodeToken } from '@/lib/jwt'
-import { ok, badRequest, unauthorized, forbidden, serverError } from '@/lib/api-response'
+import { sessionResponse } from '@/lib/jwt'
+import { countLoginAttempt } from '@/lib/login-limit'
+import { badRequest, unauthorized, forbidden, serverError, tooManyRequests } from '@/lib/api-response'
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,11 +11,16 @@ export async function POST(request: NextRequest) {
     const { email, password } = body
 
     // Validate input
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
       return badRequest('Email and password are required')
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return badRequest('Invalid email format')
+    }
+
+    const attempt = await countLoginAttempt(request, email)
+    if (attempt.retryMinutes) {
+      return tooManyRequests(`Terlalu banyak percobaan login. Coba lagi dalam ${attempt.retryMinutes} menit.`)
     }
 
     // Find user — return generic error to avoid email enumeration
@@ -39,24 +45,12 @@ export async function POST(request: NextRequest) {
       return unauthorized('Email or password is wrong')
     }
 
-    // Update lastLogin
-    await prisma.user.update({ where: { id: user.id }, data: { lastLogin: new Date() } })
+    await Promise.all([
+      prisma.user.update({ where: { id: user.id }, data: { lastLogin: new Date() } }),
+      attempt.succeed(),
+    ])
 
-    // Generate tokens
-    const tokenPayload = { id: user.id, level: user.level, fullname: user.fullname ?? '' }
-    const token = signAccessToken(tokenPayload)
-    const refresh_token = signRefreshToken(tokenPayload)
-
-    return ok({
-      id: user.id,
-      email: user.email,
-      fullname: user.fullname,
-      level: user.level,
-      token,
-      exp_token: decodeToken(token).exp,
-      refresh_token,
-      exp_refresh_token: decodeToken(refresh_token).exp,
-    }, 'Sign in success')
+    return sessionResponse(user, 'Sign in success')
   } catch {
     return serverError()
   }

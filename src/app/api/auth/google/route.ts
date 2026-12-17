@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server'
 import { nanoid } from 'nanoid'
 import { prisma } from '@/lib/prisma'
-import { signAccessToken, signRefreshToken, decodeToken } from '@/lib/jwt'
-import { ok, badRequest, unauthorized, forbidden, serverError } from '@/lib/api-response'
+import { sessionResponse } from '@/lib/jwt'
+import { badRequest, unauthorized, forbidden, serverError } from '@/lib/api-response'
 
 interface GoogleTokenInfo {
   aud?: string
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
     let user = await prisma.user.findFirst({
       where: { email: { equals: email, mode: 'insensitive' } },
       orderBy: { createdAt: 'asc' },
-      select: { id: true, email: true, fullname: true, level: true, status: true },
+      select: { id: true, email: true, fullname: true, level: true, status: true, password: true },
     })
 
     if (!user) {
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
           password: null,
           level: 'user',
         },
-        select: { id: true, email: true, fullname: true, level: true, status: true },
+        select: { id: true, email: true, fullname: true, level: true, status: true, password: true },
       })
 
       // Activate any pending collaborator invites for this email, same as /api/users register
@@ -91,20 +91,7 @@ export async function POST(request: NextRequest) {
 
     await prisma.user.update({ where: { id: user.id }, data: { lastLogin: new Date() } })
 
-    const tokenPayload = { id: user.id, level: user.level, fullname: user.fullname ?? '' }
-    const token = signAccessToken(tokenPayload)
-    const refresh_token = signRefreshToken(tokenPayload)
-
-    return ok({
-      id: user.id,
-      email: user.email,
-      fullname: user.fullname,
-      level: user.level,
-      token,
-      exp_token: decodeToken(token).exp,
-      refresh_token,
-      exp_refresh_token: decodeToken(refresh_token).exp,
-    }, 'Sign in success')
+    return sessionResponse(user, 'Sign in success')
   } catch {
     return serverError()
   }

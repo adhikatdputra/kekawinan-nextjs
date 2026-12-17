@@ -10,7 +10,7 @@ type Params = { params: Promise<{ undanganId: string }> }
 // Returns total hadir, total tidak hadir, total all
 // Replaces the two separate getAttendbyUid / getNoAttendbyUid endpoints
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

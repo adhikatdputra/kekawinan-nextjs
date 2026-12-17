@@ -10,7 +10,7 @@ import { startOfWibDay } from '@/lib/jakarta-day'
 // calls this at most once per day per browser; the WHERE makes extra calls a
 // no-op write.
 export async function POST(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

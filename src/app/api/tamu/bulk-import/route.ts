@@ -175,7 +175,7 @@ function normalizeMaxInvite(rawMax: unknown): { maxInvite: number; error: string
 
 // POST /api/tamu/bulk-import
 export async function POST(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

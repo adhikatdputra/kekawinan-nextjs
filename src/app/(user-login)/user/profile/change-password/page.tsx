@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/frontend/composable/useAuth";
 import profileApi from "@/frontend/api/profile";
 import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
@@ -75,6 +76,7 @@ function PasswordField({
 export default function ChangePasswordPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { setAuth } = useAuth();
 
   // Same query as the profile page, so it's usually already cached
   const { data: profile, isLoading: isLoadingProfile } = useQuery({
@@ -95,6 +97,7 @@ export default function ChangePasswordPage() {
     onSuccess: (data) => {
       const response = data.data;
       if (response.success) {
+        setAuth(response.data); // the session was renewed, keep the hints in step
         toast.success(isSettingFirst ? "Password berhasil dibuat" : "Password berhasil diubah");
         queryClient.invalidateQueries({ queryKey: ["user"] });
         setTimeout(() => {

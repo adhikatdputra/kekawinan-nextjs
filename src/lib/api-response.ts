@@ -28,5 +28,8 @@ export const notFound = (message = 'Not found') =>
 export const conflict = (message: string) =>
   NextResponse.json<ApiResponse>({ success: false, data: '', message, code: 409 }, { status: 409 })
 
+export const tooManyRequests = (message: string) =>
+  NextResponse.json<ApiResponse>({ success: false, data: '', message, code: 429 }, { status: 429 })
+
 export const serverError = (message = 'Internal server error') =>
   NextResponse.json<ApiResponse>({ success: false, data: '', message, code: 500 }, { status: 500 })

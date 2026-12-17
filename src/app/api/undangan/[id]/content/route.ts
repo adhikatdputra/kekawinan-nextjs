@@ -34,7 +34,7 @@ async function getOwnedUndangan(undanganId: string, userId: string, level: strin
 
 // GET /api/undangan/:id/content
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 // Images should be uploaded first via /api/upload (Cloudinary), then pass the returned URL here.
 // To clear a media field, pass an empty string "".
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

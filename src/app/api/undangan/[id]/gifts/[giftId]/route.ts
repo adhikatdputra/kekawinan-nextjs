@@ -28,7 +28,7 @@ async function getOwnedGift(giftId: string, undanganId: string, userId: string, 
 
 // GET /api/undangan/:id/gifts/:giftId
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 
 // PUT /api/undangan/:id/gifts/:giftId — full update (all fields required)
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -90,7 +90,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
 // DELETE /api/undangan/:id/gifts/:giftId
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

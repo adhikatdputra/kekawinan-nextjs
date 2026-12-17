@@ -10,7 +10,7 @@ type Params = { params: Promise<{ id: string }> }
 
 // GET /api/admin/theme/:id
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 // PUT /api/admin/theme/:id — partial update
 // To update thumbnail, pass a Cloudinary URL string. To clear it, pass null.
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
@@ -81,7 +81,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
 // DELETE /api/admin/theme/:id
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 

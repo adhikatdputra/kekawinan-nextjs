@@ -11,7 +11,7 @@ type Params = { params: Promise<{ id: string }> }
 // Starring past the limit unstars the theme starred longest ago; their names
 // come back in `unfeatured` so the admin page can say which one lost its star.
 export async function PATCH(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 

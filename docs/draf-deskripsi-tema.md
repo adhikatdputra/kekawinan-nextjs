@@ -410,6 +410,38 @@ Rangkaian bunga menghiasi kedua sudut bawah bingkai emas. Sudut foto mempelai me
 
 ---
 
+## theme26 · Tuscan Sunset
+
+**Keyword** undangan pernikahan terracotta, undangan digital rose gold, undangan pernikahan tema Italia, undangan kebun jeruk, undangan animasi gerbang
+
+**Meta description** Lihat Tuscan Sunset, undangan pernikahan digital bernuansa terracotta dan rose gold dengan animasi gerbang vila, kebun jeruk, dan kupu-kupu.
+
+**Deskripsi**
+
+Cabang jeruk dan bugenvil membingkai nama kalian di atas gerbang berukir warna rose gold. Di tengah gerbang, nama tamu tertera pada plakat krem dengan tepian tembaga.
+
+Saat tamu membuka undangan, kedua daun gerbang berayun. Dua kupu-kupu terbang di antara kelopak bunga yang berguguran. Di baliknya, jalan setapak mengarah ke halaman vila dengan deretan lengkung terracotta.
+
+Kisah kalian hadir dalam lembaran surat berprangko dan bersegel lilin. Tamu bisa membuka setiap foto di album untuk melihatnya lebih dekat, lalu menikmati pemandangan kebun jeruk saat matahari terbenam di bagian penutup.
+
+---
+
+## theme27 · Blooming Village
+
+**Keyword** undangan pernikahan game, undangan digital interaktif, undangan pernikahan desa, undangan pernikahan chibi, undangan game batik
+
+**Meta description** Jelajahi Blooming Village, undangan pernikahan interaktif dengan karakter chibi berbaju batik, joglo, dan misi mengumpulkan hati.
+
+**Deskripsi**
+
+Dua mempelai menyambut tamu di jembatan kayu. Di belakang mereka terlihat pendopo berhias bunga, sawah, dan deretan rumah beratap genteng merah.
+
+Tamu memilih karakter berbaju batik dan membuka surat di kotak pos tengah desa. Di depan pendopo, kalian melambaikan tangan saat tamu mendekat. Papan bunga di samping pelaminan menampilkan jadwal acara, sementara petugas penerima tamu mencatat kehadiran di meja RSVP. Setiap tempat yang dikunjungi memberi satu hati. Ada kejutan kecil saat semua hati terkumpul.
+
+Tamu yang ingin langsung melihat lokasi atau mengonfirmasi kehadiran bisa membuka Menu Undangan dari sampul.
+
+---
+
 ## Catatan untuk diperiksa
 
 - Deskripsi ditulis dari thumbnail dan kode. Beberapa detail kecil (misalnya jenis bunga di theme4 dan theme16) sebaiknya dicocokkan dengan demo aslinya.

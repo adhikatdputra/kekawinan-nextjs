@@ -27,7 +27,7 @@ function resolveGallery(item: { image: string | null; [key: string]: unknown }) 
 
 // GET /api/undangan/:id/gallery/:galleryId
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 
 // PUT /api/undangan/:id/gallery/:galleryId — update image URL
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -72,7 +72,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 // DELETE /api/undangan/:id/gallery/:galleryId
 // Removes item and closes the rank gap atomically
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

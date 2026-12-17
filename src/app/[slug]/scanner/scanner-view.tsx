@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import Cookies from 'js-cookie'
+import { useAuth } from '@/frontend/composable/useAuth'
 import axios from '@/lib/axios'
 import { BrowserMultiFormatReader } from '@zxing/browser'
 import { NotFoundException } from '@zxing/library'
@@ -46,6 +46,7 @@ function releaseVideo(video: HTMLVideoElement | null) {
 
 export default function ScannerView({ slug }: { slug: string }) {
   const router = useRouter()
+  const { isAuthenticated } = useAuth()
   const videoRef = useRef<HTMLVideoElement>(null)
   const readerRef = useRef<BrowserMultiFormatReader | null>(null)
   const activeRef = useRef(false)      // true while a decode session is live
@@ -66,9 +67,8 @@ export default function ScannerView({ slug }: { slug: string }) {
 
   // Auth check
   useEffect(() => {
-    const token = Cookies.get('isAuthenticated')
-    if (!token) router.replace(`/auth/login?redirect=/${slug}/scanner`)
-  }, [slug, router])
+    if (!isAuthenticated()) router.replace(`/auth/login?redirect=/${slug}/scanner`)
+  }, [slug, router]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Camera teardown ──────────────────────────────────────────────────────────
   const stopScanner = useCallback(() => {

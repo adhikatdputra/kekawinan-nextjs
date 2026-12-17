@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> }
 
 // PUT /api/admin/bank/:id — update bank
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
@@ -46,7 +46,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
 // DELETE /api/admin/bank/:id
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 

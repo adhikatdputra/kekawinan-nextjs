@@ -17,7 +17,7 @@ function stripPassword<T extends { password?: unknown }>(user: T) {
 
 // GET /api/admin/users — paginated user list
 export async function GET(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/users — create a user (admin can set any level)
 export async function POST(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 

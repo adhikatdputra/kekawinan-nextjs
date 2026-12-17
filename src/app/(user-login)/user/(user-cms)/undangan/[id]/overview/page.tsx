@@ -337,7 +337,7 @@ export default function OverviewPage() {
                   <TableRow key={item.id} className="border-brand-line hover:bg-brand-cream">
                     <TableCell className="w-[20%] pl-4 align-top font-bold">{item.name}</TableCell>
                     <TableCell className="w-[45%] align-top whitespace-break-spaces leading-relaxed">
-                      <div dangerouslySetInnerHTML={{ __html: item.message }}></div>
+                      {item.message}
                     </TableCell>
                     <TableCell className="w-[10%] align-top">
                       {item.maxInvite ? `${item.maxInvite} orang` : "-"}

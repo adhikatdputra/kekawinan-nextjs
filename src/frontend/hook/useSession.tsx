@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useAuth } from "@/frontend/composable/useAuth";
-import { useRouter } from "next/navigation";
 import authApi from "@/frontend/api/auth";
 
 const ACTIVITY_KEY = "kekawinan:last-activity";
@@ -20,19 +19,19 @@ function recordDailyActivity() {
 }
 
 export default function useSession() {
-  const { isAuthenticated, getExpiresIn, removeAuth } = useAuth();
-  const router = useRouter();
+  const { isAuthenticated, removeAuth } = useAuth();
   useEffect(() => {
-    if (!isAuthenticated()) {
-      removeAuth();
-      router.push("/auth/login");
-    }
-    const expiresIn = getExpiresIn();
-    if (expiresIn && new Date(expiresIn) < new Date()) {
-      removeAuth();
-      router.push("/auth/login");
+    if (isAuthenticated()) {
+      recordDailyActivity();
       return;
     }
-    if (isAuthenticated()) recordDailyActivity();
-  }, [isAuthenticated, getExpiresIn]);
+    // The server may still hold a session this page knows nothing about. End it
+    // first, or /auth/login would send the visitor straight back here.
+    removeAuth();
+    authApi
+      .logout()
+      .catch(() => {})
+      .finally(() => window.location.replace("/auth/login"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 }

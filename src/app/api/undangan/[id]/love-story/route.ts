@@ -20,7 +20,7 @@ async function getOwnedUndangan(undanganId: string, userId: string, level: strin
 
 // GET /api/undangan/:id/love-story
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -42,7 +42,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 
 // POST /api/undangan/:id/love-story
 export async function POST(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

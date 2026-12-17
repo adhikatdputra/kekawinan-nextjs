@@ -11,7 +11,7 @@ type Params = { params: Promise<{ id: string; galleryId: string }> }
 // Body: { direction: 'up' | 'down' }
 // Renormalizes all ranks after move — handles duplicate/non-contiguous ranks
 export async function PATCH(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

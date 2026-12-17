@@ -8,7 +8,7 @@ import { isActiveCollaborator } from '@/lib/undangan-access'
 // POST /api/tamu — create tamu
 // Verifies that the undangan belongs to the authenticated user
 export async function POST(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

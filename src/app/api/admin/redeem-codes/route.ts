@@ -15,7 +15,7 @@ function generateCode(packageType: PackageType): string {
 
 // GET /api/admin/redeem-codes
 export async function GET(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
@@ -85,7 +85,7 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/redeem-codes — generate kode baru
 export async function POST(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 

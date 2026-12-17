@@ -8,6 +8,9 @@ const authApi = {
   loginWithGoogle: async (accessToken: string) => {
     return axios.post(`/auth/google`, { access_token: accessToken });
   },
+  logout: async () => {
+    return axios.post(`/auth/logout`);
+  },
   register: async (body: RegisterBody) => {
     return axios.post(`/users`, body);
   },

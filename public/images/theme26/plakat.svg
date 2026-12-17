@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 200" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="gold" x2=".6" y2="1">
+      <stop stop-color="#a8522d"/><stop offset=".4" stop-color="#ffd29e"/>
+      <stop offset=".64" stop-color="#b55d36"/><stop offset="1" stop-color="#d59266"/>
+    </linearGradient>
+    <path id="rim" d="M125 3C101 3 90 28 54 27H32Q30 49 4 50V150Q30 151 32 173H54C90 172 101 197 125 197S160 172 196 173H218Q220 151 246 150V50Q220 49 218 27H196C160 28 149 3 125 3Z"/>
+  </defs>
+  <use href="#rim" fill="#fff5e5" stroke="#7e3e25" stroke-width="5"/>
+  <use href="#rim" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <use href="#rim" transform="translate(8 7) scale(.936 .93)" fill="none" stroke="#c98b79"/>
+  <g fill="url(#gold)">
+    <circle cx="17" cy="100" r="3"/><circle cx="233" cy="100" r="3"/>
+    <path id="bud" d="M125 14Q119 23 125 28Q131 23 125 14M123 28Q119 20 109 24Q113 30 123 28M127 28Q131 20 141 24Q137 30 127 28"/>
+    <use href="#bud" transform="translate(0 200) scale(1 -1)"/>
+  </g>
+</svg>

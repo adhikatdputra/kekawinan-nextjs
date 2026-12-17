@@ -6,7 +6,7 @@ import { resolveMediaUrl } from '@/lib/helpers'
 
 // GET /api/bank — list all banks (any authenticated user)
 export async function GET(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

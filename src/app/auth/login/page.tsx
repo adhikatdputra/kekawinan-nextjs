@@ -8,11 +8,10 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { IconEye, IconEyeOff, IconLoader2 } from "@tabler/icons-react";
 import useLogin from "@/frontend/store/auth-store";
-import { useRouter } from "next/navigation";
+import authApi from "@/frontend/api/auth";
 import { useAuth } from "@/frontend/composable/useAuth";
 
 export default function LoginPage() {
-  const router = useRouter();
   const { isAuthenticated } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -20,10 +19,15 @@ export default function LoginPage() {
   const { login } = useLogin();
 
   useEffect(() => {
-    if (isAuthenticated()) {
-      router.push("/user/undangan-list");
-    }
-  }, [isAuthenticated]);
+    if (!isAuthenticated()) return;
+    // The proxy already redirects signed-in visitors, so being here means the
+    // browser and the server may disagree. Ask the server; a 401 clears the hints.
+    authApi
+      .getMe()
+      .then(() => window.location.replace("/user/undangan-list"))
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return <AuthShell variant="login"><form onSubmit={event => { event.preventDefault(); if (!(login.isPending || !email || !password)) login.mutate({ email, password }); }}>
           {/* Header */}

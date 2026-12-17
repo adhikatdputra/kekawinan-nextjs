@@ -50,9 +50,14 @@ mengambil data.** Yang paling sering dilanggar:
 Pola yang sudah tersedia di repo ini, pakai ini alih-alih bikin sendiri:
 
 **Autentikasi (API route)**
-- `requireAuth(request)` di `src/lib/jwt.ts`: verifikasi JWT secara lokal dari
-  header `Authorization`, tanpa panggilan jaringan. Kembalikan langsung kalau
-  hasilnya `NextResponse`. Cek admin dengan `isAdminLevel(auth.level)`.
+- `await requireAuth(request)` di `src/lib/jwt.ts`: membaca sesi dari cookie
+  `HttpOnly` dan memverifikasi JWT secara lokal. Status akun dicek ke database
+  di setiap request untuk admin, dan paling sering 5 menit sekali untuk user.
+  Kembalikan langsung kalau hasilnya `NextResponse`. Cek admin dengan
+  `isAdminLevel(auth.level)`.
+- Client tidak memegang token. Cookie di `useAuth` cuma penanda tampilan. Status
+  401 berarti sesi berakhir dan client otomatis logout, jadi jangan pakai 401
+  untuk kesalahan input.
 - Akses ke satu undangan (owner/kolaborator) lewat `getUndanganAccess` dan
   `isActiveCollaborator` di `src/lib/undangan-access.ts`.
 

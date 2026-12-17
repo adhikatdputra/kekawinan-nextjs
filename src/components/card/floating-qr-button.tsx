@@ -12,6 +12,8 @@ interface FloatingQrButtonProps {
   content: UndanganContent | null
   bgColor?: string
   iconColor?: string
+  wrapperClassName?: string
+  onOpenChange?: (open: boolean) => void
 }
 
 function formatTime(isoString: string): string {
@@ -29,8 +31,14 @@ export function FloatingQrButton({
   content,
   bgColor = 'bg-green-kwn',
   iconColor = 'text-white',
+  wrapperClassName = 'fixed bottom-6 right-4 z-[9999]',
+  onOpenChange,
 }: FloatingQrButtonProps) {
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setOpen] = useState(false)
+  const setIsOpen = (open: boolean) => {
+    setOpen(open)
+    onOpenChange?.(open)
+  }
   // "physically attended" = scanned by crew (attendedAt is set), NOT just RSVP (isConfirm=1)
   const [isConfirmed, setIsConfirmed] = useState(!!tamu?.attendedAt)
   const [attendedAt, setAttendedAt] = useState<string | null>(tamu?.attendedAt ?? null)
@@ -70,8 +78,7 @@ export function FloatingQrButton({
 
   return (
     <>
-      {/* Sticky button — bottom-left, setara posisi dengan FloatingMusicGift di kanan */}
-      <div className="fixed bottom-6 right-4 z-[9999]">
+      <div className={wrapperClassName}>
         <button
           onClick={() => setIsOpen(true)}
           className={`${bgColor} ${iconColor} rounded-full p-2 shadow-lg relative`}

@@ -10,7 +10,7 @@ type Params = { params: Promise<{ id: string }> }
 
 // GET /api/undangan/:id/collaborators — Owner only
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   const { id: undanganId } = await params
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 
 // POST /api/undangan/:id/collaborators — Owner only
 export async function POST(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   const { id: undanganId } = await params

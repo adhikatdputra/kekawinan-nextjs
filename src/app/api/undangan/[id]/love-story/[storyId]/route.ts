@@ -26,7 +26,7 @@ function resolveItem(item: { image: string | null; [key: string]: unknown }) {
 
 // PUT /api/undangan/:id/love-story/:storyId
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -60,7 +60,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
 // DELETE /api/undangan/:id/love-story/:storyId
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

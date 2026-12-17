@@ -248,6 +248,15 @@ model ResetPassword {
   @@map("tbl_reset_password")
 }
 
+/// Percobaan login, dihitung per email + alamat IP dan per alamat IP (key di-hash)
+model LoginAttempt {
+  key     String   @id @db.VarChar(64)
+  count   Int
+  resetAt DateTime @db.Timestamptz(3)
+
+  @@map("tbl_login_attempt")
+}
+
 model Setting {
   key         String   @id @db.VarChar(100)
   value       String

@@ -19,7 +19,7 @@ type Params = { params: Promise<{ id: string }> }
 // - Regular user: can only duplicate their own undangan, and pays credit for the target theme
 //   just like creating a brand new undangan.
 export async function POST(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

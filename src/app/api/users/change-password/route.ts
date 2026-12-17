@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
-import { requireAuth } from '@/lib/jwt'
-import { ok, badRequest, unauthorized, notFound, serverError } from '@/lib/api-response'
+import { requireAuth, sessionResponse } from '@/lib/jwt'
+import { badRequest, notFound, serverError } from '@/lib/api-response'
 
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
 
 // PUT /api/users/change-password — change the password, or set the first one for Google accounts
 export async function PUT(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -35,16 +35,19 @@ export async function PUT(request: NextRequest) {
       }
       const isMatch = await bcrypt.compare(old_password, user.password)
       if (!isMatch) {
-        return unauthorized('Old password is wrong')
+        // Not a 401: the client reads that as an ended session and signs the user out
+        return badRequest('Password sekarang salah')
       }
     }
 
-    await prisma.user.update({
+    const updated = await prisma.user.update({
       where: { id: auth.id },
       data: { password: await bcrypt.hash(new_password, 10) },
+      select: { id: true, email: true, fullname: true, level: true, password: true },
     })
 
-    return ok(null, 'Password changed successfully')
+    // Other devices are signed out; this one gets a fresh session
+    return sessionResponse(updated, 'Password changed successfully')
   } catch {
     return serverError()
   }

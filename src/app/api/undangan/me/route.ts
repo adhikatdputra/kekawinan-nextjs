@@ -9,7 +9,7 @@ import type { Prisma } from '@prisma/client'
 // The authenticated user's own undangans + undangans they collaborate on (ACTIVE),
 // paginated in the database as one list.
 export async function GET(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

@@ -24,7 +24,7 @@ function resolveKado(kado: Record<string, unknown>) {
 
 // GET /api/undangan/:id/kado — paginated kado list for an undangan
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -64,7 +64,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 // POST /api/undangan/:id/kado — create a kado/wishlist item
 // Upload thumbnail first via /api/upload, then pass the returned URL here.
 export async function POST(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
 
   try {

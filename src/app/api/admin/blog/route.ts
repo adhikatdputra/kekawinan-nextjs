@@ -10,7 +10,7 @@ import { revalidateBlog } from '@/lib/queries/blog-public'
 
 // GET /api/admin/blog — paginated list, drafts included, without the content
 export async function GET(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
 // POST /api/admin/blog
 // Upload the cover first via /api/upload, then pass the returned URL here.
 export async function POST(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 

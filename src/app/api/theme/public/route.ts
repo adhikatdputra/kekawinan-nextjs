@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { ok, serverError } from '@/lib/api-response'
 import { resolveMediaUrl, paginate, parsePagination } from '@/lib/helpers'
-import { verifyAccessToken, isAdminLevel } from '@/lib/jwt'
+import { readToken, verifyAccessToken, isAdminLevel } from '@/lib/jwt'
 import { FEATURED_FIRST_ORDER } from '@/lib/queries/themes-public'
 
 // GET /api/theme/public — active themes for the invitation picker
@@ -18,11 +18,10 @@ export async function GET(request: NextRequest) {
 
     // Try to get the authenticated user (optional)
     let authIsAdmin = false
-    const authHeader = request.headers.get('authorization')
-    if (authHeader?.startsWith('Bearer ')) {
+    const token = readToken(request)
+    if (token) {
       try {
-        const payload = verifyAccessToken(authHeader.split(' ')[1])
-        authIsAdmin = isAdminLevel(payload.level)
+        authIsAdmin = isAdminLevel(verifyAccessToken(token).level)
       } catch {
         // Invalid token — treat as unauthenticated
       }

@@ -7,7 +7,7 @@ import { paginate, parsePagination, resolveMediaUrl } from '@/lib/helpers'
 
 // GET /api/admin/bank — paginated bank list
 export async function GET(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/bank — create bank
 export async function POST(request: NextRequest) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 

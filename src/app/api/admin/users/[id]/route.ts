@@ -17,7 +17,7 @@ function stripPassword<T extends { password?: unknown }>(user: T) {
 
 // GET /api/admin/users/:id
 export async function GET(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 // Password is optional. If provided (min 8 chars), it will be re-hashed.
 // Email uniqueness is re-checked if changed.
 export async function PUT(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
@@ -47,6 +47,10 @@ export async function PUT(request: NextRequest, { params }: Params) {
     const { id } = await params
     const target = await prisma.user.findUnique({ where: { id } })
     if (!target) return notFound('User not found')
+    // Covers every field: changing the email or password alone is enough to take the account over
+    if (target.level === 'superadmin' && auth.level !== 'superadmin') {
+      return forbidden('Only superadmin can modify superadmin accounts')
+    }
 
     const body = await request.json()
     const data: Record<string, unknown> = {}
@@ -70,12 +74,8 @@ export async function PUT(request: NextRequest, { params }: Params) {
       if (!VALID_LEVELS.includes(body.level)) {
         return badRequest(`level must be one of: ${VALID_LEVELS.join(', ')}`)
       }
-      // Only superadmin can grant or remove superadmin
-      if (
-        (body.level === 'superadmin' || target.level === 'superadmin') &&
-        auth.level !== 'superadmin'
-      ) {
-        return forbidden('Only superadmin can modify superadmin accounts')
+      if (body.level === 'superadmin' && auth.level !== 'superadmin') {
+        return forbidden('Only superadmin can grant superadmin')
       }
       data.level = body.level
     }
@@ -112,7 +112,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 // DELETE /api/admin/users/:id
 // Prevents self-deletion. Prevents non-superadmin from deleting superadmin accounts.
 export async function DELETE(request: NextRequest, { params }: Params) {
-  const auth = requireAuth(request)
+  const auth = await requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!isAdminLevel(auth.level)) return forbidden('Admin access required')
 
