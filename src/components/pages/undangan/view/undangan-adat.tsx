@@ -12,8 +12,10 @@ import { FloatingQrButton } from "@/components/card/floating-qr-button";
 import GaleriCarousel from "@/components/card/galeri-carousel";
 import GaleriEditorial from "@/components/card/galeri-editorial";
 import LoveStoryAlbum from "@/components/card/love-story-album";
+import InvitationQuote from "@/components/card/invitation-quote";
 import LoveStoryPostcards from "@/components/card/love-story-postcards";
 import SaveTheDate from "@/components/card/save-the-date";
+import SaveToCalendar from "@/components/card/save-to-calendar";
 import UcapanConfirm from "@/components/card/ucapan-confirm";
 
 const designs = {
@@ -144,6 +146,7 @@ export default function UndanganAdat({
     transition: { duration: 0.85, ease: "easeOut" as const },
   };
   const c = undanganData.content;
+  const text = c?.customText;
   const couple = c?.title?.trim() || [c?.nameFemale, c?.nameMale].filter(Boolean).join(" & ") || "Mempelai";
   const date = c?.dateWedding && Number.isFinite(Date.parse(c.dateWedding)) ? formatDateId(c.dateWedding) : "";
   const people = [
@@ -151,7 +154,7 @@ export default function UndanganAdat({
     { role: "Putra", name: c?.nameMale, photo: c?.imgMale, order: c?.maleNo, father: c?.fatherMale, mother: c?.motherMale },
   ];
   const events = [
-    { name: ceremony, time: c?.akadTime, place: c?.akadPlace },
+    { name: text?.ceremony ?? ceremony, time: c?.akadTime, place: c?.akadPlace },
     { name: "Resepsi", time: c?.resepsiTime, place: c?.resepsiPlace },
   ].filter(event => event.time || event.place);
 
@@ -192,7 +195,9 @@ export default function UndanganAdat({
             <motion.div {...reveal} className="px-8 pt-14">
               <p className={label}>{greeting}</p>
               <h2 className={`mt-3 text-adat-accent ${heading}`}>Kedua Mempelai</h2>
-              <p className="mt-5">Dengan penuh syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada pernikahan kami.</p>
+              {text?.greeting && <p className="mt-5">{text.greeting}</p>}
+              <p className="mt-5">{text?.opening ?? "Dengan penuh syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada pernikahan kami."}</p>
+              {text?.quote && <p className="mt-5"><InvitationQuote text={text} /></p>}
             </motion.div>
             <div className="space-y-14 px-8 py-14">
               {people.map((person, i) => (
@@ -238,6 +243,7 @@ export default function UndanganAdat({
               ))}
               <div className="mt-7 flex flex-col items-center gap-2">
                 {c?.gmaps && <a href={c.gmaps} className={button} target="_blank" rel="noopener noreferrer"><IconMapPin size={17} aria-hidden="true" /> Lihat lokasi</a>}
+                <SaveToCalendar content={c} slug={slug} tamuId={tamuData?.id} ceremony={ceremony} className={button} />
                 {c?.streamLink && <a href={c.streamLink} className="inline-flex min-h-12 items-center gap-2 underline underline-offset-4" target="_blank" rel="noopener noreferrer"><IconVideo size={17} aria-hidden="true" /> Siaran langsung</a>}
               </div>
             </div>

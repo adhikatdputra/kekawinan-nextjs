@@ -15,6 +15,8 @@ import { FloatingQrButton } from "@/components/card/floating-qr-button";
 import SaveTheDate from "@/components/card/save-the-date";
 import UcapanConfirm from "@/components/card/ucapan-confirm";
 import { motion } from "motion/react";
+import { showEvent } from "@/lib/invitation-text";
+import SaveToCalendar from "@/components/card/save-to-calendar";
 import { formatDateId } from "@/helper/date";
 import { nl2br } from "@/helper/text";
 import Link from "next/link";
@@ -157,6 +159,7 @@ export default function Theme15({
   giftLength: number;
   slug: string;
 }) {
+  const text = undanganData?.content?.customText;
   const [undangan, setUndangan] = useState<UndanganDetail | null>(null);
   const [tamu, setTamu] = useState<UndanganTamu | null>(null);
   const [isCoverUndangan, setIsCoverUndangan] = useState(true);
@@ -342,41 +345,42 @@ export default function Theme15({
         </div>
 
         {/* Dark teal quote card */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: false }}
-          className="relative z-10"
-        >
-          <div
-            className="rounded-3xl p-7 text-center relative overflow-hidden"
-            style={{ background: DARK_TEAL, border: `1px solid ${GOLD}40` }}
+        {text?.quote !== "" && (
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: false }}
+            className="relative z-10"
           >
-            <p className="text-4xl leading-none mb-2" style={{ color: `${GOLD}40` }}>&ldquo;</p>
-            <p className="text-sm leading-7 text-white/80 italic">
-              Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan
-              untukmu istri-istri dari jenismu sendiri, supaya kamu cenderung
-              dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu
-              rasa kasih dan sayang.
-            </p>
-            <div className="flex items-center justify-center gap-3 mt-4">
-              <div className="w-6 h-px" style={{ background: `${GOLD}55` }} />
-              <p className="text-xs font-semibold tracking-widest" style={{ color: GOLD }}>
-                Q.S. Ar-Rum: 21
+            <div
+              className="rounded-3xl p-7 text-center relative overflow-hidden"
+              style={{ background: DARK_TEAL, border: `1px solid ${GOLD}40` }}
+            >
+              <p className="text-4xl leading-none mb-2" style={{ color: `${GOLD}40` }}>&ldquo;</p>
+              <p className="text-sm leading-7 text-white/80 italic">
+                {text?.quote ?? "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu istri-istri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang."}
               </p>
-              <div className="w-6 h-px" style={{ background: `${GOLD}55` }} />
+              {text?.quoteSource !== "" && (
+                <div className="flex items-center justify-center gap-3 mt-4">
+                  <div className="w-6 h-px" style={{ background: `${GOLD}55` }} />
+                  <p className="text-xs font-semibold tracking-widest" style={{ color: GOLD }}>
+                    {text?.quoteSource ?? "Q.S. Ar-Rum: 21"}
+                  </p>
+                  <div className="w-6 h-px" style={{ background: `${GOLD}55` }} />
+                </div>
+              )}
             </div>
-          </div>
 
-          {/* Flower clusters at corners of card */}
-          <div className="absolute -bottom-8 -left-4 pointer-events-none z-10">
-            <img src="/images/theme3/bunga.png" alt="" className="w-28 object-contain" style={{ filter: "saturate(1.1)" }} />
-          </div>
-          <div className="absolute -bottom-8 -right-4 pointer-events-none z-10">
-            <img src="/images/theme3/bunga.png" alt="" className="w-28 object-contain" style={{ transform: "scaleX(-1)", filter: "saturate(1.1)" }} />
-          </div>
-        </motion.div>
+            {/* Flower clusters at corners of card */}
+            <div className="absolute -bottom-8 -left-4 pointer-events-none z-10">
+              <img src="/images/theme3/bunga.png" alt="" className="w-28 object-contain" style={{ filter: "saturate(1.1)" }} />
+            </div>
+            <div className="absolute -bottom-8 -right-4 pointer-events-none z-10">
+              <img src="/images/theme3/bunga.png" alt="" className="w-28 object-contain" style={{ transform: "scaleX(-1)", filter: "saturate(1.1)" }} />
+            </div>
+          </motion.div>
+        )}
 
         {/* "The Wedding Of" heading below card */}
         <motion.div
@@ -397,11 +401,10 @@ export default function Theme15({
           </h3>
           <div className="mt-5 space-y-1">
             <p className="text-white/65 text-xs leading-relaxed">
-              Assalamu&apos;alaikum Warahmatullahi Wabarakatuh
+              {text?.greeting ?? "Assalamu'alaikum Warahmatullahi Wabarakatuh"}
             </p>
             <p className="text-white/55 text-xs leading-relaxed px-4">
-              Dengan rahmat Allah SWT, kami mengundang Bapak/Ibu untuk
-              menghadiri pernikahan kami.
+              {text?.opening ?? "Dengan rahmat Allah SWT, kami mengundang Bapak/Ibu untuk menghadiri pernikahan kami."}
             </p>
           </div>
         </motion.div>
@@ -429,12 +432,14 @@ export default function Theme15({
           viewport={{ once: false }}
           className="text-center mb-10 relative z-10"
         >
-          <img
-            src="/images/theme1/bismillah.png"
-            alt=""
-            className="h-9 mx-auto opacity-40"
-            style={{ filter: "invert(1)" }}
-          />
+          {(!text || text.style === "ISLAM") && (
+            <img
+              src="/images/theme1/bismillah.png"
+              alt=""
+              className="h-9 mx-auto opacity-40"
+              style={{ filter: "invert(1)" }}
+            />
+          )}
         </motion.div>
 
         {/* Couple cards — side-by-side portrait style */}
@@ -574,81 +579,85 @@ export default function Theme15({
         </motion.div>
 
         {/* Akad Nikah — dark arch card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          viewport={{ once: false }}
-          className="relative z-10 mb-4"
-        >
-          <div
-            className="rounded-[40px] p-7 text-center relative overflow-hidden"
-            style={{
-              background: `linear-gradient(160deg, ${DARK_TEAL} 0%, ${MID_TEAL} 100%)`,
-              border: `1px solid ${GOLD}30`,
-            }}
+        {showEvent(text, undangan?.content?.akadTime, undangan?.content?.akadPlace) && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+            viewport={{ once: false }}
+            className="relative z-10 mb-4"
           >
-            {/* Ring icon */}
-            <div className="flex justify-center mb-3">
-              <div
-                className="w-12 h-12 rounded-full flex items-center justify-center"
-                style={{ border: `2px solid ${GOLD}60` }}
-              >
-                <span style={{ color: GOLD, fontSize: "22px" }}>💍</span>
+            <div
+              className="rounded-[40px] p-7 text-center relative overflow-hidden"
+              style={{
+                background: `linear-gradient(160deg, ${DARK_TEAL} 0%, ${MID_TEAL} 100%)`,
+                border: `1px solid ${GOLD}30`,
+              }}
+            >
+              {/* Ring icon */}
+              <div className="flex justify-center mb-3">
+                <div
+                  className="w-12 h-12 rounded-full flex items-center justify-center"
+                  style={{ border: `2px solid ${GOLD}60` }}
+                >
+                  <span style={{ color: GOLD, fontSize: "22px" }}>💍</span>
+                </div>
+              </div>
+              <h3 className="text-2xl font-bold font-recoleta-alt mb-3" style={{ color: GOLD }}>
+                {text?.ceremony ?? "Akad Nikah"}
+              </h3>
+              <div className="space-y-2">
+                <p className="text-white/80 text-sm font-semibold">
+                  {undangan?.content?.akadTime}
+                </p>
+                <div
+                  className="text-white/60 text-xs leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: nl2br(undangan?.content?.akadPlace) }}
+                />
               </div>
             </div>
-            <h3 className="text-2xl font-bold font-recoleta-alt mb-3" style={{ color: GOLD }}>
-              Akad Nikah
-            </h3>
-            <div className="space-y-2">
-              <p className="text-white/80 text-sm font-semibold">
-                {undangan?.content?.akadTime}
-              </p>
-              <div
-                className="text-white/60 text-xs leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: nl2br(undangan?.content?.akadPlace) }}
-              />
-            </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        )}
 
         {/* Resepsi card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.3 }}
-          viewport={{ once: false }}
-          className="relative z-10 mb-6"
-        >
-          <div
-            className="rounded-[40px] p-7 text-center relative overflow-hidden"
-            style={{
-              background: `linear-gradient(160deg, ${DARK_TEAL} 0%, ${MID_TEAL} 100%)`,
-              border: `1px solid ${GOLD}30`,
-            }}
+        {showEvent(text, undangan?.content?.resepsiTime, undangan?.content?.resepsiPlace) && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.3 }}
+            viewport={{ once: false }}
+            className="relative z-10 mb-6"
           >
-            <div className="flex justify-center mb-3">
-              <div
-                className="w-12 h-12 rounded-full flex items-center justify-center"
-                style={{ border: `2px solid ${GOLD}60` }}
-              >
-                <IconHeart size={22} style={{ color: GOLD }} />
+            <div
+              className="rounded-[40px] p-7 text-center relative overflow-hidden"
+              style={{
+                background: `linear-gradient(160deg, ${DARK_TEAL} 0%, ${MID_TEAL} 100%)`,
+                border: `1px solid ${GOLD}30`,
+              }}
+            >
+              <div className="flex justify-center mb-3">
+                <div
+                  className="w-12 h-12 rounded-full flex items-center justify-center"
+                  style={{ border: `2px solid ${GOLD}60` }}
+                >
+                  <IconHeart size={22} style={{ color: GOLD }} />
+                </div>
+              </div>
+              <h3 className="text-2xl font-bold font-recoleta-alt mb-3" style={{ color: GOLD }}>
+                Resepsi Pernikahan
+              </h3>
+              <div className="space-y-2">
+                <p className="text-white/80 text-sm font-semibold">
+                  {undangan?.content?.resepsiTime}
+                </p>
+                <div
+                  className="text-white/60 text-xs leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: nl2br(undangan?.content?.resepsiPlace) }}
+                />
               </div>
             </div>
-            <h3 className="text-2xl font-bold font-recoleta-alt mb-3" style={{ color: GOLD }}>
-              Resepsi Pernikahan
-            </h3>
-            <div className="space-y-2">
-              <p className="text-white/80 text-sm font-semibold">
-                {undangan?.content?.resepsiTime}
-              </p>
-              <div
-                className="text-white/60 text-xs leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: nl2br(undangan?.content?.resepsiPlace) }}
-              />
-            </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        )}
 
         {/* Botanical flanking the bottom arch */}
         <div className="absolute bottom-28 left-0 pointer-events-none z-0">
@@ -669,6 +678,9 @@ export default function Theme15({
               View Maps
             </button>
           </Link>
+          <SaveToCalendar content={undanganData?.content} slug={slug} tamuId={tamuData?.id}
+            className="w-full h-11 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2"
+            style={{ border: `1px solid ${GOLD}55`, color: GOLD, background: "rgba(255,255,255,0.06)" }} />
           {undangan?.content?.streamLink && (
             <Link href={undangan?.content?.streamLink ?? ""} target="_blank">
               <button

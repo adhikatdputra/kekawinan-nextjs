@@ -4,7 +4,10 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "motion/react";
 import { IconArrowDown, IconArrowRight, IconMapPin, IconVideo } from "@tabler/icons-react";
 import type Theme16 from "./theme16";
+import SaveToCalendar from "@/components/card/save-to-calendar";
 import { formatDateId } from "@/helper/date";
+import InvitationQuote from "@/components/card/invitation-quote";
+import { showEvent } from "@/lib/invitation-text";
 import GaleriEditorial from "../card/galeri-editorial";
 import LoveStoryAlbum from "../card/love-story-album";
 import UcapanConfirm from "../card/ucapan-confirm";
@@ -70,6 +73,7 @@ export default function Theme19({ undanganData, tamuData, onPlayMusic, isPlayMus
   const reduced = useReducedMotion();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const c = undanganData.content;
+  const text = c?.customText;
   const weddingDate = c?.dateWedding ? formatDateId(c.dateWedding) : "";
   const people = [
     { label: "Mempelai Putri", name: c?.nameFemale, image: c?.imgFemale, child: `Putri ${c?.femaleNo || ""}`, father: c?.fatherFemale, mother: c?.motherFemale },
@@ -116,7 +120,9 @@ export default function Theme19({ undanganData, tamuData, onPlayMusic, isPlayMus
 
         <motion.section {...reveal} id="theme19-mempelai" className={`${section} scroll-mt-5 bg-sunda-mist`}>
           <p className={eyebrow}>Dengan penuh rasa syukur</p><h2 className={`${heading} mt-3`}>Mempelai</h2>
-          <p className="mx-auto mt-5 max-w-80 text-sm leading-7 text-sunda-muted">Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu dalam pernikahan kami.</p>
+          {text?.greeting && <p className="mx-auto mt-5 max-w-80 text-sm leading-7 text-sunda-muted">{text.greeting}</p>}
+          <p className="mx-auto mt-5 max-w-80 text-sm leading-7 text-sunda-muted">{text?.opening ?? "Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu dalam pernikahan kami."}</p>
+          {text?.quote && <p className="mx-auto mt-5 max-w-80 text-sm leading-7 text-sunda-muted"><InvitationQuote text={text} /></p>}
           <div className="mt-10 space-y-5">{people.map((person, i) => <div key={person.label}>
             {i > 0 && <p aria-hidden="true" className="mb-5 font-recoleta-alt text-4xl italic text-sunda-gold">&amp;</p>}
             <motion.article {...reveal} className="relative border border-sunda-gold/50 bg-sunda-paper px-6 pt-7 pb-9">
@@ -132,11 +138,12 @@ export default function Theme19({ undanganData, tamuData, onPlayMusic, isPlayMus
           <p className="text-[10px] uppercase tracking-[.24em] text-sunda-paper/65">Simpen tanggalna</p>
           <h2 className="mt-4 font-recoleta-alt text-4xl font-normal">Hari Bahagia</h2><p className="mt-4 text-sm text-sunda-paper/80">{weddingDate}</p>
           <Countdown date={c?.dateWedding} />
-          {[{ title: "Akad Nikah", time: c?.akadTime, place: c?.akadPlace }, { title: "Resepsi", time: c?.resepsiTime, place: c?.resepsiPlace }].map(event => <motion.article {...reveal} key={event.title} className="border-b border-sunda-gold/30 py-7 last:border-0">
+          {[{ title: text?.ceremony ?? "Akad Nikah", time: c?.akadTime, place: c?.akadPlace }, { title: "Resepsi", time: c?.resepsiTime, place: c?.resepsiPlace }].filter(event => showEvent(text, event.time, event.place)).map(event => <motion.article {...reveal} key={event.title} className="border-b border-sunda-gold/30 py-7 last:border-0">
             <h3 className="font-recoleta-alt text-3xl font-normal">{event.title}</h3><p className="mt-3 text-sm font-medium text-sunda-paper">{event.time}</p><p className="mt-4 text-sm leading-7 whitespace-pre-line text-sunda-paper/80">{event.place}</p>
           </motion.article>)}
           <div className="mt-7 flex flex-col items-center gap-3">
             {c?.gmaps && <a href={c.gmaps} target="_blank" rel="noopener noreferrer" className={action}><IconMapPin size={17} aria-hidden="true" /> Petunjuk lokasi</a>}
+            <SaveToCalendar content={c} slug={slug} tamuId={tamuData?.id} className={action} />
             {c?.streamLink && <a href={c.streamLink} target="_blank" rel="noopener noreferrer" className={action}><IconVideo size={17} aria-hidden="true" /> Live streaming</a>}
           </div>
         </motion.section>

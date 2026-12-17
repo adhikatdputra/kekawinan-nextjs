@@ -6,7 +6,7 @@ import {
   UndanganTamu,
   UndanganUcapan,
 } from "@/frontend/interface/undangan";
-import { Button } from "../ui/button";
+import { Button, buttonVariants } from "../ui/button";
 import { IconDeviceTvOld, IconMapPin } from "@tabler/icons-react";
 
 import DialogGift from "@/components/card/dialog-gift";
@@ -17,6 +17,10 @@ import { FloatingQrButton } from "@/components/card/floating-qr-button";
 import CountdownFloral from "@/components/card/countdown-floral";
 import UcapanConfirm from "@/components/card/ucapan-confirm";
 import { motion } from "motion/react";
+import InvitationQuote from "@/components/card/invitation-quote";
+import { showEvent } from "@/lib/invitation-text";
+import SaveToCalendar from "@/components/card/save-to-calendar";
+import { cn } from "@/lib/utils";
 import { formatDateId } from "@/helper/date";
 import { nl2br } from "@/helper/text";
 import Link from "next/link";
@@ -53,6 +57,7 @@ export default function Theme16({
   giftLength: number;
   slug: string;
 }) {
+  const text = undanganData?.content?.customText;
   const [undangan, setUndangan] = useState<UndanganDetail | null>(null);
   const [tamu, setTamu] = useState<UndanganTamu | null>(null);
   const [isCoverUndangan, setIsCoverUndangan] = useState(true);
@@ -275,11 +280,17 @@ export default function Theme16({
             viewport={{ once: false }}
             className="text-xs text-white/60 leading-relaxed mt-2"
           >
-            &ldquo;Maha Suci Allah SWT yang telah menciptakan
-            <br />
-            makhluk-Nya berpasang-pasangan&rdquo;
-            <br />
-            <span style={{ color: GOLD_MUTED }}>– Q.S. Yasin : 36</span>
+            {text ? (
+              <InvitationQuote text={text} />
+            ) : (
+              <>
+                &ldquo;Maha Suci Allah SWT yang telah menciptakan
+                <br />
+                makhluk-Nya berpasang-pasangan&rdquo;
+                <br />
+                <span style={{ color: GOLD_MUTED }}>– Q.S. Yasin : 36</span>
+              </>
+            )}
           </motion.p>
         </div>
       </div>
@@ -298,15 +309,17 @@ export default function Theme16({
           className="flex flex-col items-center gap-2 mb-6 text-center"
         >
           <span style={{ color: GOLD }}>✦</span>
-          <p
-            className="text-[10px] tracking-[0.3em]"
-            style={{ color: GOLD_MUTED }}
-          >
-            BISMILLAHIRRAHMANIRRAHIM
-          </p>
+          {(!text || text.style === "ISLAM") && (
+            <p
+              className="text-[10px] tracking-[0.3em]"
+              style={{ color: GOLD_MUTED }}
+            >
+              BISMILLAHIRRAHMANIRRAHIM
+            </p>
+          )}
+          {text?.greeting && <p className="text-white/70 text-sm px-8 mt-2">{text.greeting}</p>}
           <p className="text-white/70 text-sm px-8 mt-2">
-            Dengan rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu untuk
-            menghadiri pernikahan kami,
+            {text?.opening ?? "Dengan rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu untuk menghadiri pernikahan kami,"}
           </p>
         </motion.div>
 
@@ -439,76 +452,80 @@ export default function Theme16({
         {/* Event info cards */}
         <div className="flex flex-col gap-4">
           {/* Akad */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: "easeInOut", delay: 0.3 }}
-            viewport={{ once: false }}
-            className="rounded-3xl p-6 text-center"
-            style={{
-              backgroundColor: CARD_GREEN,
-              border: `1px solid ${GOLD}40`,
-            }}
-          >
-            <p
-              className="text-[10px] tracking-[0.25em] mb-3"
-              style={{ color: GOLD_MUTED }}
-            >
-              AKAD NIKAH
-            </p>
-            <p
-              className="font-recoleta-alt text-xl font-semibold mb-2"
-              style={{ color: GOLD }}
-            >
-              {undangan?.content?.akadTime}
-            </p>
-            <div
-              className="h-px w-12 mx-auto mb-3"
-              style={{ backgroundColor: `${GOLD}50` }}
-            />
-            <div
-              className="text-sm text-white/70"
-              dangerouslySetInnerHTML={{
-                __html: nl2br(undangan?.content?.akadPlace),
+          {showEvent(text, undangan?.content?.akadTime, undangan?.content?.akadPlace) && (
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, ease: "easeInOut", delay: 0.3 }}
+              viewport={{ once: false }}
+              className="rounded-3xl p-6 text-center"
+              style={{
+                backgroundColor: CARD_GREEN,
+                border: `1px solid ${GOLD}40`,
               }}
-            />
-          </motion.div>
+            >
+              <p
+                className="text-[10px] tracking-[0.25em] mb-3"
+                style={{ color: GOLD_MUTED }}
+              >
+                {text?.ceremony.toUpperCase() ?? "AKAD NIKAH"}
+              </p>
+              <p
+                className="font-recoleta-alt text-xl font-semibold mb-2"
+                style={{ color: GOLD }}
+              >
+                {undangan?.content?.akadTime}
+              </p>
+              <div
+                className="h-px w-12 mx-auto mb-3"
+                style={{ backgroundColor: `${GOLD}50` }}
+              />
+              <div
+                className="text-sm text-white/70"
+                dangerouslySetInnerHTML={{
+                  __html: nl2br(undangan?.content?.akadPlace),
+                }}
+              />
+            </motion.div>
+          )}
 
           {/* Resepsi */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: "easeInOut", delay: 0.5 }}
-            viewport={{ once: false }}
-            className="rounded-3xl p-6 text-center"
-            style={{
-              backgroundColor: CARD_GREEN,
-              border: `1px solid ${GOLD}40`,
-            }}
-          >
-            <p
-              className="text-[10px] tracking-[0.25em] mb-3"
-              style={{ color: GOLD_MUTED }}
-            >
-              RESEPSI NIKAH
-            </p>
-            <p
-              className="font-recoleta-alt text-xl font-semibold mb-2"
-              style={{ color: GOLD }}
-            >
-              {undangan?.content?.resepsiTime}
-            </p>
-            <div
-              className="h-px w-12 mx-auto mb-3"
-              style={{ backgroundColor: `${GOLD}50` }}
-            />
-            <div
-              className="text-sm text-white/70"
-              dangerouslySetInnerHTML={{
-                __html: nl2br(undangan?.content?.resepsiPlace),
+          {showEvent(text, undangan?.content?.resepsiTime, undangan?.content?.resepsiPlace) && (
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, ease: "easeInOut", delay: 0.5 }}
+              viewport={{ once: false }}
+              className="rounded-3xl p-6 text-center"
+              style={{
+                backgroundColor: CARD_GREEN,
+                border: `1px solid ${GOLD}40`,
               }}
-            />
-          </motion.div>
+            >
+              <p
+                className="text-[10px] tracking-[0.25em] mb-3"
+                style={{ color: GOLD_MUTED }}
+              >
+                RESEPSI NIKAH
+              </p>
+              <p
+                className="font-recoleta-alt text-xl font-semibold mb-2"
+                style={{ color: GOLD }}
+              >
+                {undangan?.content?.resepsiTime}
+              </p>
+              <div
+                className="h-px w-12 mx-auto mb-3"
+                style={{ backgroundColor: `${GOLD}50` }}
+              />
+              <div
+                className="text-sm text-white/70"
+                dangerouslySetInnerHTML={{
+                  __html: nl2br(undangan?.content?.resepsiPlace),
+                }}
+              />
+            </motion.div>
+          )}
 
           {/* Maps + Streaming buttons */}
           <div className="flex flex-col items-center gap-3 mt-2">
@@ -517,6 +534,7 @@ export default function Theme16({
               whileInView={{ opacity: 1 }}
               transition={{ duration: 1, delay: 0.6 }}
               viewport={{ once: false }}
+              className="flex flex-col gap-3 items-center"
             >
               <Link href={undangan?.content?.gmaps ?? ""} target="_blank">
                 <Button
@@ -527,6 +545,9 @@ export default function Theme16({
                   <span>Lihat di Google Maps</span>
                 </Button>
               </Link>
+              <SaveToCalendar content={undanganData?.content} slug={slug} tamuId={tamuData?.id}
+                className={cn(buttonVariants(), "font-semibold")}
+                style={{ backgroundColor: GOLD, color: DARK_GREEN }} />
             </motion.div>
             {undangan?.content?.streamLink && (
               <motion.div

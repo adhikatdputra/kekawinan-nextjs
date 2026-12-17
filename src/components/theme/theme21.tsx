@@ -4,7 +4,10 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "motion/react";
 import { IconArrowDown, IconArrowRight, IconMapPin, IconVideo } from "@tabler/icons-react";
 import type Theme16 from "./theme16";
+import SaveToCalendar from "@/components/card/save-to-calendar";
 import { formatDateId } from "@/helper/date";
+import InvitationQuote from "@/components/card/invitation-quote";
+import { showEvent } from "@/lib/invitation-text";
 import GaleriCarousel from "../card/galeri-carousel";
 import LoveStoryAlbum from "../card/love-story-album";
 import UcapanConfirm from "../card/ucapan-confirm";
@@ -69,6 +72,7 @@ export default function Theme21({ undanganData, tamuData, onPlayMusic, isPlayMus
   const reduced = useReducedMotion();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const c = undanganData.content;
+  const text = c?.customText;
   const weddingDate = c?.dateWedding ? formatDateId(c.dateWedding) : "";
   const people = [
     { label: "Mempelai Putri", name: c?.nameFemale, image: c?.imgFemale, child: `Putri ${c?.femaleNo || ""}`, father: c?.fatherFemale, mother: c?.motherFemale },
@@ -120,7 +124,9 @@ export default function Theme21({ undanganData, tamuData, onPlayMusic, isPlayMus
 
         <motion.section {...reveal} id="theme21-mempelai" className={`${section} scroll-mt-5 bg-alpine-paper`}>
           <p className={eyebrow}>Dengan penuh rasa syukur</p><h2 className={`${heading} mt-3`}>Mempelai</h2>
-          <p className="mx-auto mt-5 max-w-80 text-sm leading-7 text-alpine-muted">Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu dalam pernikahan kami.</p>
+          {text?.greeting && <p className="mx-auto mt-5 max-w-80 text-sm leading-7 text-alpine-muted">{text.greeting}</p>}
+          <p className="mx-auto mt-5 max-w-80 text-sm leading-7 text-alpine-muted">{text?.opening ?? "Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu dalam pernikahan kami."}</p>
+          {text?.quote && <p className="mx-auto mt-5 max-w-80 text-sm leading-7 text-alpine-muted"><InvitationQuote text={text} /></p>}
           <div className="mt-10 space-y-12">{people.map((person) => <motion.article {...reveal} key={person.label} className="text-left">
             <div className="relative mx-auto w-[85%] max-w-72">
               {person.image && <img src={person.image} alt={person.name || person.label} loading="lazy" width={350} height={460} className="aspect-[4/5] w-full rounded-t-full object-cover" />}
@@ -143,7 +149,7 @@ export default function Theme21({ undanganData, tamuData, onPlayMusic, isPlayMus
           <Countdown date={c?.dateWedding} />
           <div className="border-y border-alpine-paper/30 text-alpine-paper">
 
-            {[{ title: "Akad Nikah", time: c?.akadTime, place: c?.akadPlace }, { title: "Resepsi", time: c?.resepsiTime, place: c?.resepsiPlace }].map((event, i) => <motion.article {...reveal} key={event.title} className="relative border-b border-alpine-paper/20 py-8 pl-12 last:border-b-0">
+            {[{ title: text?.ceremony ?? "Akad Nikah", time: c?.akadTime, place: c?.akadPlace }, { title: "Resepsi", time: c?.resepsiTime, place: c?.resepsiPlace }].filter(event => showEvent(text, event.time, event.place)).map((event, i) => <motion.article {...reveal} key={event.title} className="relative border-b border-alpine-paper/20 py-8 pl-12 last:border-b-0">
 
               <p className="absolute left-0 top-9 font-recoleta-alt text-xl text-alpine-paper/50">0{i + 1}</p>
               <h3 className="mt-1 font-recoleta-alt text-3xl">{event.title}</h3>
@@ -153,6 +159,8 @@ export default function Theme21({ undanganData, tamuData, onPlayMusic, isPlayMus
           </div>
           <div className="mt-6 flex flex-col gap-3">
             {c?.gmaps && <a href={c.gmaps} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-alpine-paper px-5 py-3 font-sans text-sm font-semibold text-alpine-forest hover:bg-alpine-mist focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-alpine-paper"><IconMapPin size={17} aria-hidden="true" /> Menuju lokasi</a>}
+            <SaveToCalendar content={c} slug={slug} tamuId={tamuData?.id}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-alpine-paper px-5 py-3 font-sans text-sm font-semibold text-alpine-forest hover:bg-alpine-mist focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-alpine-paper" />
             {c?.streamLink && <a href={c.streamLink} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 font-sans text-sm text-alpine-paper underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-alpine-paper"><IconVideo size={17} aria-hidden="true" /> Ikuti live streaming</a>}
           </div>
         </motion.section>

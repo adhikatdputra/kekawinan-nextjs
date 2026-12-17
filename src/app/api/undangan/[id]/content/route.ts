@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { requireAuth, isAdminLevel } from '@/lib/jwt'
 import { ok, badRequest, forbidden, notFound, serverError } from '@/lib/api-response'
@@ -7,6 +8,7 @@ import { isActiveCollaborator } from '@/lib/undangan-access'
 import { revalidateUndanganById } from '@/lib/queries/revalidate-undangan'
 import { expiryWithWedding, maxWeddingDate } from '@/lib/undangan-expiry'
 import { WHATSAPP_MESSAGE_MAX_LENGTH } from '@/lib/whatsapp-message'
+import { parseInvitationText } from '@/lib/invitation-text'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -106,6 +108,12 @@ export async function PUT(request: NextRequest, { params }: Params) {
       }
       // Empty → null so the invitation falls back to the default template
       data.whatsappMessage = message || null
+    }
+    if ('customText' in body) {
+      // null → back to the theme's built-in text
+      const text = body.customText === null ? null : parseInvitationText(body.customText)
+      if (typeof text === 'string') return badRequest(text)
+      data.customText = text ?? Prisma.DbNull
     }
     if ('isCovid' in body) {
       data.isCovid = body.isCovid !== undefined ? Number(body.isCovid) : null

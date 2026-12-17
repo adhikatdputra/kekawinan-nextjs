@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { nanoid } from 'nanoid'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { requireAuth, isAdminLevel } from '@/lib/jwt'
 import { created, badRequest, conflict, forbidden, notFound, serverError } from '@/lib/api-response'
@@ -148,6 +149,7 @@ export async function POST(request: NextRequest, { params }: Params) {
               isCovid: c.isCovid,
               religionVersion: c.religionVersion,
               whatsappMessage: c.whatsappMessage,
+              customText: c.customText ?? Prisma.DbNull,
             }
           : { id: nanoid(), undanganId: newId },
       }),

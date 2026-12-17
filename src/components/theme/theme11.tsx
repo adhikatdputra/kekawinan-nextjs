@@ -6,7 +6,7 @@ import {
   UndanganTamu,
   UndanganUcapan,
 } from "@/frontend/interface/undangan";
-import { Button } from "../ui/button";
+import { Button, buttonVariants } from "../ui/button";
 import { IconDeviceTvOld, IconMapPin, IconPlus } from "@tabler/icons-react";
 
 import DialogGift from "@/components/card/dialog-gift";
@@ -17,6 +17,10 @@ import { FloatingQrButton } from "@/components/card/floating-qr-button";
 import SaveTheDate from "@/components/card/save-the-date";
 import UcapanConfirm from "@/components/card/ucapan-confirm";
 import { motion } from "motion/react";
+import InvitationQuote from "@/components/card/invitation-quote";
+import { showEvent } from "@/lib/invitation-text";
+import SaveToCalendar from "@/components/card/save-to-calendar";
+import { cn } from "@/lib/utils";
 import { formatDateId } from "@/helper/date";
 import { nl2br } from "@/helper/text";
 import Link from "next/link";
@@ -47,6 +51,7 @@ export default function Theme11({
   giftLength: number;
   slug: string;
 }) {
+  const text = undanganData?.content?.customText;
   const [undangan, setUndangan] = useState<UndanganDetail | null>(null);
   const [tamu, setTamu] = useState<UndanganTamu | null>(null);
   const [isCoverUndangan, setIsCoverUndangan] = useState(true);
@@ -216,8 +221,14 @@ export default function Theme11({
             viewport={{ once: false }}
             className="text-white/40 text-xs leading-relaxed"
           >
-            "Dan di antara tanda-tanda kekuasaan-Nya, Dia menciptakan untukmu
-            pasangan hidup dari jenismu sendiri." — Q.S Ar-Rum: 21
+            {text ? (
+              <InvitationQuote text={text} />
+            ) : (
+              <>
+                "Dan di antara tanda-tanda kekuasaan-Nya, Dia menciptakan untukmu
+                pasangan hidup dari jenismu sendiri." — Q.S Ar-Rum: 21
+              </>
+            )}
           </motion.p>
         </div>
       </div>
@@ -246,17 +257,18 @@ export default function Theme11({
           viewport={{ once: false }}
           className="text-center mb-8"
         >
-          <img
-            src="/images/theme1/bismillah.png"
-            alt=""
-            className="h-10 mx-auto contrast-0 brightness-200 opacity-60"
-          />
+          {(!text || text.style === "ISLAM") && (
+            <img
+              src="/images/theme1/bismillah.png"
+              alt=""
+              className="h-10 mx-auto contrast-0 brightness-200 opacity-60"
+            />
+          )}
           <p className="text-white/50 text-xs mt-3">
-            Assalamu&apos;alaikum Warahmatullahi Wabarakatuh
+            {text?.greeting ?? "Assalamu'alaikum Warahmatullahi Wabarakatuh"}
           </p>
           <p className="text-white/40 text-xs mt-2 leading-relaxed px-4">
-            Dengan rahmat Allah SWT, kami mengundang Bapak/Ibu untuk menghadiri
-            pernikahan kami.
+            {text?.opening ?? "Dengan rahmat Allah SWT, kami mengundang Bapak/Ibu untuk menghadiri pernikahan kami."}
           </p>
         </motion.div>
 
@@ -397,64 +409,68 @@ export default function Theme11({
         {/* Event cards — numbered watermark style */}
         <div className="flex flex-col gap-4 relative z-10">
           {/* Akad Nikah */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            viewport={{ once: false }}
-            className="relative rounded-2xl p-5 overflow-hidden border-l-2 border-theme11-primary"
-            style={{
-              background:
-                "linear-gradient(135deg, rgba(0,201,184,0.07) 0%, rgba(255,255,255,0.02) 100%)",
-            }}
-          >
-            {/* Watermark number */}
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[80px] font-black text-theme11-primary/8 leading-none select-none pointer-events-none font-recoleta-alt">
-              01
-            </span>
-            <p className="text-[10px] text-theme11-primary uppercase tracking-[0.2em] font-medium mb-2">
-              Akad Nikah
-            </p>
-            <p className="text-white font-semibold text-base leading-snug">
-              {undangan?.content?.akadTime}
-            </p>
-            <div
-              className="text-white/45 text-xs mt-2 leading-relaxed"
-              dangerouslySetInnerHTML={{
-                __html: nl2br(undangan?.content?.akadPlace),
+          {showEvent(text, undangan?.content?.akadTime, undangan?.content?.akadPlace) && (
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7, delay: 0.2 }}
+              viewport={{ once: false }}
+              className="relative rounded-2xl p-5 overflow-hidden border-l-2 border-theme11-primary"
+              style={{
+                background:
+                  "linear-gradient(135deg, rgba(0,201,184,0.07) 0%, rgba(255,255,255,0.02) 100%)",
               }}
-            />
-          </motion.div>
+            >
+              {/* Watermark number */}
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[80px] font-black text-theme11-primary/8 leading-none select-none pointer-events-none font-recoleta-alt">
+                01
+              </span>
+              <p className="text-[10px] text-theme11-primary uppercase tracking-[0.2em] font-medium mb-2">
+                {text?.ceremony ?? "Akad Nikah"}
+              </p>
+              <p className="text-white font-semibold text-base leading-snug">
+                {undangan?.content?.akadTime}
+              </p>
+              <div
+                className="text-white/45 text-xs mt-2 leading-relaxed"
+                dangerouslySetInnerHTML={{
+                  __html: nl2br(undangan?.content?.akadPlace),
+                }}
+              />
+            </motion.div>
+          )}
 
           {/* Resepsi */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-            viewport={{ once: false }}
-            className="relative rounded-2xl p-5 overflow-hidden border-l-2 border-white/20"
-            style={{
-              background:
-                "linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)",
-            }}
-          >
-            {/* Watermark number */}
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[80px] font-black text-white/5 leading-none select-none pointer-events-none font-recoleta-alt">
-              02
-            </span>
-            <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] font-medium mb-2">
-              Resepsi Pernikahan
-            </p>
-            <p className="text-white/80 font-semibold text-base leading-snug">
-              {undangan?.content?.resepsiTime}
-            </p>
-            <div
-              className="text-white/40 text-xs mt-2 leading-relaxed"
-              dangerouslySetInnerHTML={{
-                __html: nl2br(undangan?.content?.resepsiPlace),
+          {showEvent(text, undangan?.content?.resepsiTime, undangan?.content?.resepsiPlace) && (
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7, delay: 0.3 }}
+              viewport={{ once: false }}
+              className="relative rounded-2xl p-5 overflow-hidden border-l-2 border-white/20"
+              style={{
+                background:
+                  "linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)",
               }}
-            />
-          </motion.div>
+            >
+              {/* Watermark number */}
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[80px] font-black text-white/5 leading-none select-none pointer-events-none font-recoleta-alt">
+                02
+              </span>
+              <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] font-medium mb-2">
+                Resepsi Pernikahan
+              </p>
+              <p className="text-white/80 font-semibold text-base leading-snug">
+                {undangan?.content?.resepsiTime}
+              </p>
+              <div
+                className="text-white/40 text-xs mt-2 leading-relaxed"
+                dangerouslySetInnerHTML={{
+                  __html: nl2br(undangan?.content?.resepsiPlace),
+                }}
+              />
+            </motion.div>
+          )}
         </div>
 
         {/* Action buttons */}
@@ -464,6 +480,7 @@ export default function Theme11({
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.4 }}
             viewport={{ once: false }}
+            className="flex flex-col gap-3"
           >
             <Link href={undangan?.content?.gmaps ?? ""} target="_blank">
               <Button className="w-full bg-theme11-primary hover:bg-theme11-primary text-[#040C14] font-bold rounded-xl h-11">
@@ -471,6 +488,8 @@ export default function Theme11({
                 Lihat di Google Maps
               </Button>
             </Link>
+            <SaveToCalendar content={undanganData?.content} slug={slug} tamuId={tamuData?.id}
+              className={cn(buttonVariants(), "w-full bg-white/8 hover:bg-white/12 text-white border border-white/15 font-semibold rounded-xl h-11")} />
           </motion.div>
 
           {undangan?.content?.streamLink && (

@@ -1,3 +1,5 @@
+import type { InvitationText } from "@/lib/invitation-text";
+
 export interface UndanganBody {
   permalink: string;
   name: string;
@@ -95,6 +97,7 @@ export interface UndanganContent {
   music: string;
   isCovid: number;
   religionVersion: string;
+  customText?: InvitationText | null;
   createdAt: string;
   updatedAt: string;
 }

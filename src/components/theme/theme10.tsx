@@ -7,7 +7,7 @@ import {
   UndanganUcapan,
 } from "@/frontend/interface/undangan";
 import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
+import { Button, buttonVariants } from "../ui/button";
 import {
   IconDeviceTvOld,
   IconMapPin,
@@ -23,6 +23,10 @@ import { FloatingQrButton } from "@/components/card/floating-qr-button";
 import SaveTheDate from "@/components/card/save-the-date";
 import UcapanConfirm from "@/components/card/ucapan-confirm";
 import { motion } from "motion/react";
+import InvitationQuote from "@/components/card/invitation-quote";
+import { showEvent } from "@/lib/invitation-text";
+import SaveToCalendar from "@/components/card/save-to-calendar";
+import { cn } from "@/lib/utils";
 import { formatDateId } from "@/helper/date";
 import { nl2br } from "@/helper/text";
 import Link from "next/link";
@@ -53,6 +57,7 @@ export default function Theme10({
   giftLength: number;
   slug: string;
 }) {
+  const text = undanganData?.content?.customText;
   const [undangan, setUndangan] = useState<UndanganDetail | null>(null);
   const [tamu, setTamu] = useState<UndanganTamu | null>(null);
   const [isCoverUndangan, setIsCoverUndangan] = useState(true);
@@ -211,11 +216,17 @@ export default function Theme10({
               {formatDateId(undangan?.content?.dateWedding ?? "")}
             </p>
             <p className="text-white/80 text-xs mt-6 leading-relaxed">
-              "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan
-              <br />
-              untukmu istri-istri dari jenismu sendiri."
-              <br />
-              <span className="font-semibold">— Q.S Ar-Rum: 21</span>
+              {text ? (
+                <InvitationQuote text={text} />
+              ) : (
+                <>
+                  "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan
+                  <br />
+                  untukmu istri-istri dari jenismu sendiri."
+                  <br />
+                  <span className="font-semibold">— Q.S Ar-Rum: 21</span>
+                </>
+              )}
             </p>
           </motion.div>
         </div>
@@ -253,14 +264,16 @@ export default function Theme10({
             transition={{ duration: 1, ease: "easeInOut", delay: 0.4 }}
             viewport={{ once: false }}
           >
-            <img
-              src="/images/theme1/bismillah.png"
-              alt=""
-              className="h-12 mx-auto"
-              style={{ filter: "sepia(0.5) saturate(2) hue-rotate(-10deg) opacity(0.8)" }}
-            />
+            {(!text || text.style === "ISLAM") && (
+              <img
+                src="/images/theme1/bismillah.png"
+                alt=""
+                className="h-12 mx-auto"
+                style={{ filter: "sepia(0.5) saturate(2) hue-rotate(-10deg) opacity(0.8)" }}
+              />
+            )}
             <p className="font-semibold mt-4 text-sm text-theme10-secondary">
-              Assalamu&apos;alaikum Warahmatullahi Wabarakatuh
+              {text?.greeting ?? "Assalamu'alaikum Warahmatullahi Wabarakatuh"}
             </p>
           </motion.div>
 
@@ -271,8 +284,7 @@ export default function Theme10({
             viewport={{ once: false }}
           >
             <p className="text-sm text-theme10-secondary/80">
-              Dengan rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu dan
-              teman-teman untuk menghadiri pernikahan kami,
+              {text?.opening ?? "Dengan rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu dan teman-teman untuk menghadiri pernikahan kami,"}
             </p>
           </motion.div>
 
@@ -409,68 +421,72 @@ export default function Theme10({
 
         <div className="py-10 flex flex-col gap-5">
           {/* Akad Nikah Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 60 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: "easeInOut", delay: 0.5 }}
-            viewport={{ once: false }}
-            className="bg-white/80 backdrop-blur-sm rounded-3xl overflow-hidden shadow-md"
-          >
-            <div className="bg-theme10-primary px-4 py-2 flex items-center justify-between">
-              <p className="text-white text-base font-semibold font-recoleta uppercase tracking-wide">
-                Akad Nikah
-              </p>
-              <img
-                src="/images/theme1/flower1.png"
-                alt=""
-                className="w-8 opacity-70"
-                style={{ filter: "brightness(10)" }}
-              />
-            </div>
-            <div className="p-4">
-              <p className="text-sm font-semibold text-theme10-primary">
-                {undangan?.content?.akadTime}
-              </p>
-              <div
-                className="text-sm mt-2 text-theme10-secondary/80"
-                dangerouslySetInnerHTML={{
-                  __html: nl2br(undangan?.content?.akadPlace),
-                }}
-              />
-            </div>
-          </motion.div>
+          {showEvent(text, undangan?.content?.akadTime, undangan?.content?.akadPlace) && (
+            <motion.div
+              initial={{ opacity: 0, y: 60 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, ease: "easeInOut", delay: 0.5 }}
+              viewport={{ once: false }}
+              className="bg-white/80 backdrop-blur-sm rounded-3xl overflow-hidden shadow-md"
+            >
+              <div className="bg-theme10-primary px-4 py-2 flex items-center justify-between">
+                <p className="text-white text-base font-semibold font-recoleta uppercase tracking-wide">
+                  {text?.ceremony ?? "Akad Nikah"}
+                </p>
+                <img
+                  src="/images/theme1/flower1.png"
+                  alt=""
+                  className="w-8 opacity-70"
+                  style={{ filter: "brightness(10)" }}
+                />
+              </div>
+              <div className="p-4">
+                <p className="text-sm font-semibold text-theme10-primary">
+                  {undangan?.content?.akadTime}
+                </p>
+                <div
+                  className="text-sm mt-2 text-theme10-secondary/80"
+                  dangerouslySetInnerHTML={{
+                    __html: nl2br(undangan?.content?.akadPlace),
+                  }}
+                />
+              </div>
+            </motion.div>
+          )}
 
           {/* Resepsi Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 60 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: "easeInOut", delay: 0.7 }}
-            viewport={{ once: false }}
-            className="bg-white/80 backdrop-blur-sm rounded-3xl overflow-hidden shadow-md"
-          >
-            <div className="bg-theme10-primary px-4 py-2 flex items-center justify-between">
-              <p className="text-white text-base font-semibold font-recoleta uppercase tracking-wide">
-                Resepsi Pernikahan
-              </p>
-              <img
-                src="/images/theme1/flower2.png"
-                alt=""
-                className="w-8 opacity-70"
-                style={{ filter: "brightness(10)" }}
-              />
-            </div>
-            <div className="p-4">
-              <p className="text-sm font-semibold text-theme10-primary">
-                {undangan?.content?.resepsiTime}
-              </p>
-              <div
-                className="text-sm mt-2 text-theme10-secondary/80"
-                dangerouslySetInnerHTML={{
-                  __html: nl2br(undangan?.content?.resepsiPlace),
-                }}
-              />
-            </div>
-          </motion.div>
+          {showEvent(text, undangan?.content?.resepsiTime, undangan?.content?.resepsiPlace) && (
+            <motion.div
+              initial={{ opacity: 0, y: 60 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, ease: "easeInOut", delay: 0.7 }}
+              viewport={{ once: false }}
+              className="bg-white/80 backdrop-blur-sm rounded-3xl overflow-hidden shadow-md"
+            >
+              <div className="bg-theme10-primary px-4 py-2 flex items-center justify-between">
+                <p className="text-white text-base font-semibold font-recoleta uppercase tracking-wide">
+                  Resepsi Pernikahan
+                </p>
+                <img
+                  src="/images/theme1/flower2.png"
+                  alt=""
+                  className="w-8 opacity-70"
+                  style={{ filter: "brightness(10)" }}
+                />
+              </div>
+              <div className="p-4">
+                <p className="text-sm font-semibold text-theme10-primary">
+                  {undangan?.content?.resepsiTime}
+                </p>
+                <div
+                  className="text-sm mt-2 text-theme10-secondary/80"
+                  dangerouslySetInnerHTML={{
+                    __html: nl2br(undangan?.content?.resepsiPlace),
+                  }}
+                />
+              </div>
+            </motion.div>
+          )}
         </div>
 
         <div className="flex flex-col gap-4 items-center">
@@ -479,6 +495,7 @@ export default function Theme10({
             whileInView={{ opacity: 1 }}
             transition={{ duration: 1, ease: "easeInOut", delay: 0.9 }}
             viewport={{ once: false }}
+            className="flex flex-col gap-4 items-center"
           >
             <Link href={undangan?.content?.gmaps ?? ""} target="_blank">
               <Button className="bg-theme10-secondary hover:bg-theme10-secondary text-white hover:text-white font-semibold rounded-full px-6 shadow-md">
@@ -486,6 +503,8 @@ export default function Theme10({
                 <span>Lihat di Google Maps</span>
               </Button>
             </Link>
+            <SaveToCalendar content={undanganData?.content} slug={slug} tamuId={tamuData?.id}
+              className={cn(buttonVariants(), "bg-theme10-secondary hover:bg-theme10-secondary text-white hover:text-white font-semibold rounded-full px-6 shadow-md")} />
           </motion.div>
 
           {undangan?.content?.streamLink && (
@@ -497,7 +516,7 @@ export default function Theme10({
               className="flex flex-col items-center gap-2"
             >
               <p className="text-sm text-theme10-secondary font-semibold text-center">
-                Virtual Akad session:
+                {text ? "Siaran langsung acara:" : "Virtual Akad session:"}
               </p>
               <Link href={undangan?.content?.streamLink ?? ""} target="_blank">
                 <Button className="bg-theme10-secondary hover:bg-theme10-secondary text-white hover:text-white font-semibold rounded-full px-6 shadow-md">

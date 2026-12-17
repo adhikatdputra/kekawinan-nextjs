@@ -285,7 +285,7 @@ export default function TamuPage() {
       tanggal: undangan?.content?.resepsiTime ?? "",
       lokasi: undangan?.content?.resepsiPlace ?? "",
       link: `https://kekawinan.com/${undangan?.permalink ?? ""}/${item.id}`,
-    });
+    }, undangan?.content?.customText);
 
   const handleCopyInvitationMessage = async (item: UndanganTamu) => {
     try {

@@ -63,7 +63,7 @@ export function CmsField({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-2">
+    <div className="grid content-start gap-2">
       <label htmlFor={htmlFor} className="text-sm font-bold text-brand-ink">
         {label}
         {optional && <span className="ml-1.5 font-normal text-brand-muted">(opsional)</span>}

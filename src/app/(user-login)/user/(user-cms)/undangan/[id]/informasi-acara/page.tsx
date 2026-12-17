@@ -80,7 +80,10 @@ export default function InformasiAcaraPage() {
       />
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <CmsSection title="Akad nikah">
+        <CmsSection
+          title={undanganContent?.customText?.ceremony ?? "Akad nikah"}
+          description="Nama acara ini bisa diganti di Pengaturan, bagian Gaya teks undangan."
+        >
           <CmsField label="Waktu" htmlFor="akad_time" hint="Contoh: 3 Desember 2022 • 15.00 - 17.00 WIB">
             <Input
               id="akad_time"

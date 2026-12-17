@@ -6,17 +6,26 @@ import {
   CmsSection,
   CmsField,
   CmsSaveBar,
+  cmsInput,
   cmsTextarea,
   cmsFocusRing,
 } from "@/components/pages/undangan/cms-ui";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { IconRestore } from "@tabler/icons-react";
 import {
-  DEFAULT_WHATSAPP_MESSAGE,
   WHATSAPP_MESSAGE_MAX_LENGTH,
   WHATSAPP_MESSAGE_VARIABLES,
+  defaultWhatsappMessage,
   renderWhatsappMessage,
 } from "@/lib/whatsapp-message";
+import {
+  INVITATION_STYLES,
+  INVITATION_TEXT_LIMITS,
+  presetText,
+  type InvitationStyle,
+  type InvitationText,
+} from "@/lib/invitation-text";
 import undanganApi from "@/frontend/api/undangan";
 import { useParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -31,12 +40,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const religion_version_list = [
-  {
-    name: "Islam",
-    value: "ISLAM",
-  },
-];
+// Select value for "no custom text": the theme's own wording
+const THEME_TEXT = "THEME";
 
 // WhatsApp only understands *bold*, so the preview shows just that
 function WhatsappPreview({ text }: { text: string }) {
@@ -54,8 +59,11 @@ export default function SettingPage() {
   const id = params.id as string;
 
   // Form Data
-  const [religion_version, setReligionVersion] = useState<string>("ISLAM");
-  const [whatsappMessage, setWhatsappMessage] = useState(DEFAULT_WHATSAPP_MESSAGE);
+  const [text, setText] = useState<InvitationText | null>(null);
+  // null = the built-in message, which follows the text style
+  const [customMessage, setWhatsappMessage] = useState<string | null>(null);
+  const defaultMessage = defaultWhatsappMessage(text);
+  const whatsappMessage = customMessage ?? defaultMessage;
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const queryClient = useQueryClient();
 
@@ -100,9 +108,9 @@ export default function SettingPage() {
       return;
     }
     updateUndanganContent({
-      religionVersion: religion_version,
+      customText: text,
       // Saving the untouched default as empty keeps the invitation on the built-in text
-      whatsappMessage: whatsappMessage.trim() === DEFAULT_WHATSAPP_MESSAGE.trim() ? "" : whatsappMessage,
+      whatsappMessage: whatsappMessage.trim() === defaultMessage.trim() ? "" : whatsappMessage,
     });
   };
 
@@ -110,7 +118,7 @@ export default function SettingPage() {
     const el = messageRef.current;
     const token = `{${key}}`;
     if (!el) {
-      setWhatsappMessage((m) => m + token);
+      setWhatsappMessage(whatsappMessage + token);
       return;
     }
     const start = el.selectionStart ?? whatsappMessage.length;
@@ -124,8 +132,8 @@ export default function SettingPage() {
 
   useEffect(() => {
     if (undanganContent) {
-      setReligionVersion(undanganContent.religionVersion);
-      setWhatsappMessage(undanganContent.whatsappMessage || DEFAULT_WHATSAPP_MESSAGE);
+      setText(undanganContent.customText ?? null);
+      setWhatsappMessage(undanganContent.whatsappMessage || null);
     }
   }, [undanganContent]);
 
@@ -136,38 +144,114 @@ export default function SettingPage() {
     lokasi: undanganContent?.resepsiPlace || "Gedung Serbaguna",
     link: `https://kekawinan.com/${undangan?.permalink ?? "undangan"}/id-tamu`,
   });
-  const isDefault = whatsappMessage.trim() === DEFAULT_WHATSAPP_MESSAGE.trim();
+  const isDefault = whatsappMessage.trim() === defaultMessage.trim();
   const tooLong = whatsappMessage.length > WHATSAPP_MESSAGE_MAX_LENGTH;
 
   return (
     <div className="flex flex-col gap-6 text-brand-ink">
       <CmsPageHeader
         title="Pengaturan"
-        description="Atur versi undangan dan pesan WhatsApp yang dikirim ke tamu."
+        description="Atur gaya teks undangan dan pesan WhatsApp yang dikirim ke tamu."
       />
 
-      <CmsSection title="Versi undangan">
+      <CmsSection
+        title="Gaya teks undangan"
+        description="Pilih gaya untuk mengisi salam, kutipan, dan nama acara, lalu ubah sesuai keinginan kalian."
+      >
         <CmsField
-          label="Agama"
-          htmlFor="religion_version"
-          hint="Saat ini baru tersedia versi Islam."
+          label="Gaya"
+          htmlFor="text_style"
+          hint={
+            text
+              ? "Mengganti gaya akan mengisi ulang teks di bawah."
+              : "Teks mengikuti bawaan tema. Sebagian besar tema memakai teks bernuansa Islam."
+          }
         >
-          <Select value={religion_version} onValueChange={setReligionVersion}>
+          <Select
+            value={text?.style ?? THEME_TEXT}
+            onValueChange={(value) => setText(value === THEME_TEXT ? null : presetText(value as InvitationStyle))}
+            disabled={!undanganContent}
+          >
             <SelectTrigger
-              id="religion_version"
-              className="h-11! w-full max-w-[240px] rounded-xl border-brand-line bg-white text-brand-ink"
+              id="text_style"
+              className="h-11! w-full max-w-[280px] rounded-xl border-brand-line bg-white text-brand-ink"
             >
-              <SelectValue placeholder="Pilih agama" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {religion_version_list.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.name}
+              <SelectItem value={THEME_TEXT}>Bawaan tema</SelectItem>
+              {Object.entries(INVITATION_STYLES).map(([value, { label }]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </CmsField>
+
+        {text && (
+          <div className="grid gap-5 xl:grid-cols-2 xl:gap-6">
+            <div className="grid content-start gap-5">
+              <CmsField
+                label="Nama acara pertama"
+                htmlFor="text_ceremony"
+                hint="Acara sebelum resepsi, misalnya Akad Nikah atau Pemberkatan Nikah."
+              >
+                <Input
+                  id="text_ceremony"
+                  value={text.ceremony}
+                  maxLength={INVITATION_TEXT_LIMITS.ceremony}
+                  onChange={(e) => setText({ ...text, ceremony: e.target.value })}
+                  className={cmsInput}
+                />
+              </CmsField>
+              <CmsField label="Salam pembuka" htmlFor="text_greeting" optional>
+                <Input
+                  id="text_greeting"
+                  value={text.greeting}
+                  maxLength={INVITATION_TEXT_LIMITS.greeting}
+                  onChange={(e) => setText({ ...text, greeting: e.target.value })}
+                  className={cmsInput}
+                />
+              </CmsField>
+              <CmsField label="Kalimat undangan" htmlFor="text_opening" optional>
+                <Textarea
+                  id="text_opening"
+                  value={text.opening}
+                  maxLength={INVITATION_TEXT_LIMITS.opening}
+                  onChange={(e) => setText({ ...text, opening: e.target.value })}
+                  className={cmsTextarea}
+                />
+              </CmsField>
+            </div>
+            <div className="grid content-start gap-5">
+              <CmsField
+                label="Kutipan"
+                htmlFor="text_quote"
+                optional
+                hint="Ayat, doa, atau kalimat favorit kalian. Tanda kutip ditambahkan otomatis."
+              >
+                <Textarea
+                  id="text_quote"
+                  value={text.quote}
+                  maxLength={INVITATION_TEXT_LIMITS.quote}
+                  onChange={(e) => setText({ ...text, quote: e.target.value })}
+                  className={`${cmsTextarea} min-h-36`}
+                />
+              </CmsField>
+              <CmsField label="Sumber kutipan" htmlFor="text_quote_source" optional>
+                <Input
+                  id="text_quote_source"
+                  value={text.quoteSource}
+                  maxLength={INVITATION_TEXT_LIMITS.quoteSource}
+                  onChange={(e) => setText({ ...text, quoteSource: e.target.value })}
+                  placeholder="Nama kitab, ayat, atau penulis"
+                  className={cmsInput}
+                />
+              </CmsField>
+            </div>
+          </div>
+        )}
       </CmsSection>
 
       <CmsSection
@@ -183,7 +267,7 @@ export default function SettingPage() {
               {!isDefault && (
                 <button
                   type="button"
-                  onClick={() => setWhatsappMessage(DEFAULT_WHATSAPP_MESSAGE)}
+                  onClick={() => setWhatsappMessage(null)}
                   className={`inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-brand-green underline underline-offset-4 ${cmsFocusRing}`}
                 >
                   <IconRestore size={16} aria-hidden="true" />

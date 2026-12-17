@@ -5,10 +5,12 @@ import { motion, useReducedMotion } from "motion/react";
 import { IconMapPin, IconVideo } from "@tabler/icons-react";
 import type Theme16 from "./theme16";
 import { formatDateId } from "@/helper/date";
+import InvitationQuote from "@/components/card/invitation-quote";
 import GardenGate from "@/components/card/garden-gate";
 import LoveStoryAlbum from "@/components/card/love-story-album";
 import GaleriCarousel from "@/components/card/galeri-carousel";
 import SaveTheDate from "@/components/card/save-the-date";
+import SaveToCalendar from "@/components/card/save-to-calendar";
 import UcapanConfirm from "@/components/card/ucapan-confirm";
 import DialogGift from "@/components/card/dialog-gift";
 import { FloatingMusicGift } from "@/components/card/floating-music-gift";
@@ -39,6 +41,7 @@ export default function Theme25({
     transition: { duration: 0.85, ease: "easeOut" as const },
   };
   const c = undanganData.content;
+  const text = c?.customText;
   const couple = c?.title?.trim() || [c?.nameFemale, c?.nameMale].filter(Boolean).join(" & ") || "Mempelai";
   const date = c?.dateWedding && Number.isFinite(Date.parse(c.dateWedding)) ? formatDateId(c.dateWedding) : "";
   const people = [
@@ -46,7 +49,7 @@ export default function Theme25({
     { role: "Putra", name: c?.nameMale, photo: c?.imgMale, order: c?.maleNo, father: c?.fatherMale, mother: c?.motherMale },
   ];
   const events = [
-    { name: "Akad Nikah", time: c?.akadTime, place: c?.akadPlace },
+    { name: text?.ceremony ?? "Akad Nikah", time: c?.akadTime, place: c?.akadPlace },
     { name: "Resepsi", time: c?.resepsiTime, place: c?.resepsiPlace },
   ].filter(event => event.time || event.place);
 
@@ -62,7 +65,9 @@ export default function Theme25({
           <section id="garden-mempelai" tabIndex={-1} className="relative px-8 py-16 text-center outline-none">
             <motion.div {...reveal}>
               <h2 className={heading}>Kedua Mempelai</h2>
-              <p className="mt-5">Dengan penuh syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada pernikahan kami.</p>
+              {text?.greeting && <p className="mt-5">{text.greeting}</p>}
+              <p className="mt-5">{text?.opening ?? "Dengan penuh syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada pernikahan kami."}</p>
+              {text?.quote && <p className="mt-5"><InvitationQuote text={text} /></p>}
             </motion.div>
             {people.map(person => (
               <motion.article {...reveal} key={person.role} className="mt-12">
@@ -89,6 +94,7 @@ export default function Theme25({
             <img src="/images/theme25/kanopi.webp" width={900} height={600} loading="lazy" alt="" className="-mb-[26%] w-full" />
             {date && c && <SaveTheDate targetDate={c.dateWedding} primaryColor="text-garden-blush"
               secondaryColor="text-brand-cream" cardBg="bg-transparent" accentBg="bg-garden-blush" />}
+            <SaveToCalendar content={c} slug={slug} tamuId={tamuData?.id} className={`mt-8 mb-10 ${action}`} />
             {events.map(event => (
               <motion.article {...reveal} key={event.name} className="mx-10 border-t border-garden-blush/40 py-8">
                 <h3 className="font-recoleta-alt text-3xl text-garden-blush">{event.name}</h3>

@@ -16,6 +16,8 @@ import { FloatingQrButton } from "@/components/card/floating-qr-button";
 import SaveTheDate from "@/components/card/save-the-date";
 import UcapanConfirm from "@/components/card/ucapan-confirm";
 import { motion } from "motion/react";
+import { showEvent } from "@/lib/invitation-text";
+import SaveToCalendar from "@/components/card/save-to-calendar";
 import { formatDateId } from "@/helper/date";
 import { nl2br } from "@/helper/text";
 import Link from "next/link";
@@ -114,6 +116,7 @@ export default function Theme13({
   giftLength: number;
   slug: string;
 }) {
+  const text = undanganData?.content?.customText;
   const [undangan, setUndangan] = useState<UndanganDetail | null>(null);
   const [tamu, setTamu] = useState<UndanganTamu | null>(null);
   const [isCoverUndangan, setIsCoverUndangan] = useState(true);
@@ -274,38 +277,40 @@ export default function Theme13({
       </div>
 
       {/* ── Ayat Section ── */}
-      <div
-        className="relative px-8 py-12 text-center overflow-hidden"
-        style={{ background: BG }}
-      >
-        {/* Subtle flower decorations */}
-        <div className="absolute top-[-10px] left-[-20px] pointer-events-none opacity-10">
-          <FlowerBlob size={120} color="#E91E8C" rotate={20} opacity={1} />
-        </div>
-        <div className="absolute bottom-[-10px] right-[-20px] pointer-events-none opacity-10">
-          <FlowerBlob size={100} color="#E91E8C" rotate={-15} opacity={1} />
-        </div>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          viewport={{ once: false }}
-          className="relative z-10"
+      {text?.quote !== "" && (
+        <div
+          className="relative px-8 py-12 text-center overflow-hidden"
+          style={{ background: BG }}
         >
-          <p className="text-gray-500 text-[11px] italic leading-7">
-            "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan
-            untukmu istri-istri dari jenismu sendiri, supaya kamu cenderung
-            dan merasa tenteram kepadanya."
-          </p>
-          <div className="flex items-center justify-center gap-3 mt-3">
-            <div className="w-8 h-px bg-theme13-primary/30" />
-            <p className="text-theme13-primary text-[10px] font-medium tracking-widest">
-              Q.S Ar-Rum: 21
-            </p>
-            <div className="w-8 h-px bg-theme13-primary/30" />
+          {/* Subtle flower decorations */}
+          <div className="absolute top-[-10px] left-[-20px] pointer-events-none opacity-10">
+            <FlowerBlob size={120} color="#E91E8C" rotate={20} opacity={1} />
           </div>
-        </motion.div>
-      </div>
+          <div className="absolute bottom-[-10px] right-[-20px] pointer-events-none opacity-10">
+            <FlowerBlob size={100} color="#E91E8C" rotate={-15} opacity={1} />
+          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            viewport={{ once: false }}
+            className="relative z-10"
+          >
+            <p className="text-gray-500 text-[11px] italic leading-7">
+              {text ? `“${text.quote}”` : '"Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu istri-istri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya."'}
+            </p>
+            {text?.quoteSource !== "" && (
+              <div className="flex items-center justify-center gap-3 mt-3">
+                <div className="w-8 h-px bg-theme13-primary/30" />
+                <p className="text-theme13-primary text-[10px] font-medium tracking-widest">
+                  {text?.quoteSource ?? "Q.S Ar-Rum: 21"}
+                </p>
+                <div className="w-8 h-px bg-theme13-primary/30" />
+              </div>
+            )}
+          </motion.div>
+        </div>
+      )}
 
       {/* ── Mempelai ── */}
       <div className="px-5 py-14" style={{ background: BG }}>
@@ -327,18 +332,19 @@ export default function Theme13({
           viewport={{ once: false }}
           className="text-center mb-10"
         >
-          <img
-            src="/images/theme1/bismillah.png"
-            alt=""
-            className="h-9 mx-auto opacity-30"
-            style={{ filter: "sepia(1) saturate(2) hue-rotate(290deg)" }}
-          />
+          {(!text || text.style === "ISLAM") && (
+            <img
+              src="/images/theme1/bismillah.png"
+              alt=""
+              className="h-9 mx-auto opacity-30"
+              style={{ filter: "sepia(1) saturate(2) hue-rotate(290deg)" }}
+            />
+          )}
           <p className="text-gray-400 text-xs mt-3">
-            Assalamu&apos;alaikum Warahmatullahi Wabarakatuh
+            {text?.greeting ?? "Assalamu'alaikum Warahmatullahi Wabarakatuh"}
           </p>
           <p className="text-gray-400 text-xs mt-2 leading-relaxed px-4">
-            Dengan rahmat Allah SWT, kami mengundang Bapak/Ibu untuk menghadiri
-            pernikahan kami.
+            {text?.opening ?? "Dengan rahmat Allah SWT, kami mengundang Bapak/Ibu untuk menghadiri pernikahan kami."}
           </p>
         </motion.div>
 
@@ -478,52 +484,56 @@ export default function Theme13({
         {/* Event cards */}
         <div className="flex flex-col gap-4 relative z-10">
           {/* Akad */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            viewport={{ once: false }}
-          >
-            <Card className="p-5 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-20 h-20 pointer-events-none opacity-5">
-                <FlowerBlob size={80} color="#FF6BAD" rotate={20} opacity={1} />
-              </div>
-              <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-theme13-primary mb-2">
-                Akad Nikah
-              </p>
-              <p className="text-gray-900 font-bold text-base leading-snug">
-                {undangan?.content?.akadTime}
-              </p>
-              <div
-                className="text-gray-400 text-xs mt-2 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: nl2br(undangan?.content?.akadPlace) }}
-              />
-            </Card>
-          </motion.div>
+          {showEvent(text, undangan?.content?.akadTime, undangan?.content?.akadPlace) && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              viewport={{ once: false }}
+            >
+              <Card className="p-5 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-20 h-20 pointer-events-none opacity-5">
+                  <FlowerBlob size={80} color="#FF6BAD" rotate={20} opacity={1} />
+                </div>
+                <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-theme13-primary mb-2">
+                  {text?.ceremony ?? "Akad Nikah"}
+                </p>
+                <p className="text-gray-900 font-bold text-base leading-snug">
+                  {undangan?.content?.akadTime}
+                </p>
+                <div
+                  className="text-gray-400 text-xs mt-2 leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: nl2br(undangan?.content?.akadPlace) }}
+                />
+              </Card>
+            </motion.div>
+          )}
 
           {/* Resepsi */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            viewport={{ once: false }}
-          >
-            <Card className="p-5 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-20 h-20 pointer-events-none opacity-5">
-                <FlowerBlob size={80} color="#C084FC" rotate={-20} opacity={1} />
-              </div>
-              <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-theme13-secondary mb-2">
-                Resepsi Pernikahan
-              </p>
-              <p className="text-gray-900 font-bold text-base leading-snug">
-                {undangan?.content?.resepsiTime}
-              </p>
-              <div
-                className="text-gray-400 text-xs mt-2 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: nl2br(undangan?.content?.resepsiPlace) }}
-              />
-            </Card>
-          </motion.div>
+          {showEvent(text, undangan?.content?.resepsiTime, undangan?.content?.resepsiPlace) && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              viewport={{ once: false }}
+            >
+              <Card className="p-5 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-20 h-20 pointer-events-none opacity-5">
+                  <FlowerBlob size={80} color="#C084FC" rotate={-20} opacity={1} />
+                </div>
+                <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-theme13-secondary mb-2">
+                  Resepsi Pernikahan
+                </p>
+                <p className="text-gray-900 font-bold text-base leading-snug">
+                  {undangan?.content?.resepsiTime}
+                </p>
+                <div
+                  className="text-gray-400 text-xs mt-2 leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: nl2br(undangan?.content?.resepsiPlace) }}
+                />
+              </Card>
+            </motion.div>
+          )}
         </div>
 
         {/* Action buttons */}
@@ -533,6 +543,7 @@ export default function Theme13({
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.4 }}
             viewport={{ once: false }}
+            className="flex flex-col gap-3"
           >
             <Link href={undangan?.content?.gmaps ?? ""} target="_blank">
               <button className="w-full h-11 rounded-2xl font-bold text-theme13-primary text-sm bg-white shadow-sm flex items-center justify-center gap-2">
@@ -540,6 +551,8 @@ export default function Theme13({
                 Lihat di Google Maps
               </button>
             </Link>
+            <SaveToCalendar content={undanganData?.content} slug={slug} tamuId={tamuData?.id}
+              className="w-full h-11 rounded-2xl font-semibold text-white text-sm border border-white/40 bg-white/15 backdrop-blur-sm flex items-center justify-center gap-2" />
           </motion.div>
 
           {undangan?.content?.streamLink && (

@@ -14,7 +14,10 @@ import {
   IconVideo,
 } from "@tabler/icons-react";
 import type Theme16 from "./theme16";
+import SaveToCalendar from "@/components/card/save-to-calendar";
 import { formatDateId } from "@/helper/date";
+import InvitationQuote from "@/components/card/invitation-quote";
+import { showEvent } from "@/lib/invitation-text";
 import GaleriCarousel from "../card/galeri-carousel";
 import LoveStoryAlbum from "../card/love-story-album";
 import UcapanConfirm from "../card/ucapan-confirm";
@@ -166,6 +169,7 @@ export default function Theme20({
   const reduced = useReducedMotion();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const c = undanganData.content;
+  const text = c?.customText;
   const weddingDate = c?.dateWedding ? formatDateId(c.dateWedding) : "";
   const people = [
     {
@@ -326,10 +330,9 @@ export default function Theme20({
               >
                 <p className={eyebrow}>Dengan penuh rasa syukur</p>
                 <h2 className={`${heading} mt-3`}>Mempelai</h2>
-                <p className="mx-auto mt-5 max-w-80 text-sm leading-7 text-betawi-muted">
-                  Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan
-                  doa restu dalam pernikahan kami.
-                </p>
+                {text?.greeting && <p className="mx-auto mt-5 max-w-80 text-sm leading-7 text-betawi-muted">{text.greeting}</p>}
+                <p className="mx-auto mt-5 max-w-80 text-sm leading-7 text-betawi-muted">{text?.opening ?? "Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu dalam pernikahan kami."}</p>
+                {text?.quote && <p className="mx-auto mt-5 max-w-80 text-sm leading-7 text-betawi-muted"><InvitationQuote text={text} /></p>}
                 <div className="mt-10 space-y-5">
                   {people.map((person, i) => (
                     <div key={person.label}>
@@ -400,7 +403,7 @@ export default function Theme20({
                 <div className="mt-9 space-y-7">
                   {[
                     {
-                      title: "Akad Nikah",
+                      title: text?.ceremony ?? "Akad Nikah",
                       label: "Mengikat janji",
                       time: c?.akadTime,
                       place: c?.akadPlace,
@@ -411,7 +414,7 @@ export default function Theme20({
                       time: c?.resepsiTime,
                       place: c?.resepsiPlace,
                     },
-                  ].map((event, index) => (
+                  ].filter((event) => showEvent(text, event.time, event.place)).map((event, index) => (
                     <motion.article
                       {...reveal}
                       key={event.title}
@@ -470,6 +473,8 @@ export default function Theme20({
                       lokasi <IconArrowRight size={16} aria-hidden="true" />
                     </a>
                   )}
+                  <SaveToCalendar content={c} slug={slug} tamuId={tamuData?.id}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-md border border-betawi-gold bg-betawi-paper px-5 py-3 font-sans text-sm font-semibold text-betawi-ink motion-safe:transition-colors hover:bg-betawi-mist focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-betawi-paper" />
                   {c?.streamLink && (
                     <a
                       href={c.streamLink}

@@ -7,7 +7,7 @@ import {
   UndanganUcapan,
 } from "@/frontend/interface/undangan";
 import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
+import { Button, buttonVariants } from "../ui/button";
 import {
   IconDeviceTvOld,
   IconBrandSnowflake,
@@ -23,6 +23,10 @@ import { FloatingQrButton } from "@/components/card/floating-qr-button";
 import CountdownTimer from "@/components/card/counting-down";
 import UcapanConfirm from "@/components/card/ucapan-confirm";
 import { motion } from "motion/react";
+import InvitationQuote from "@/components/card/invitation-quote";
+import { showEvent } from "@/lib/invitation-text";
+import SaveToCalendar from "@/components/card/save-to-calendar";
+import { cn } from "@/lib/utils";
 import { formatDateId } from "@/helper/date";
 import { nl2br } from "@/helper/text";
 import Link from "next/link";
@@ -53,6 +57,7 @@ export default function Theme1({
   giftLength: number;
   slug: string;
 }) {
+  const text = undanganData?.content?.customText;
   const [undangan, setUndangan] = useState<UndanganDetail | null>(null);
   const [tamu, setTamu] = useState<UndanganTamu | null>(null);
   const [isCoverUndangan, setIsCoverUndangan] = useState(true);
@@ -201,9 +206,15 @@ export default function Theme1({
               {formatDateId(undangan?.content?.dateWedding ?? "")}
             </p>
             <p className="text-black text-center text-xs mt-6">
-              “Maha Suci Allah SWT yang telah menciptakan <br />
-              makhluk-Nya berpasang-pasangan“
-              <br />– Q.S. Yasin:36
+              {text ? (
+                <InvitationQuote text={text} />
+              ) : (
+                <>
+                  “Maha Suci Allah SWT yang telah menciptakan <br />
+                  makhluk-Nya berpasang-pasangan“
+                  <br />– Q.S. Yasin:36
+                </>
+              )}
             </p>
           </motion.div>
         </div>
@@ -292,13 +303,15 @@ export default function Theme1({
             }}
             viewport={{ once: false }}
           >
-            <img
-              src="/images/theme1/bismillah.png"
-              alt=""
-              className="h-12 mx-auto"
-            />
+            {(!text || text.style === "ISLAM") && (
+              <img
+                src="/images/theme1/bismillah.png"
+                alt=""
+                className="h-12 mx-auto"
+              />
+            )}
             <p className="font-semibold mt-4 text-sm">
-              Assalamu&apos;alaikum Warahmatullahi Wabarakatuh
+              {text?.greeting ?? "Assalamu'alaikum Warahmatullahi Wabarakatuh"}
             </p>
           </motion.div>
           <motion.div
@@ -312,8 +325,7 @@ export default function Theme1({
             viewport={{ once: false }}
           >
             <p className="text-sm">
-              Dengan rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu dan
-              teman-teman untuk menghadiri pernikahan kami,
+              {text?.opening ?? "Dengan rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu dan teman-teman untuk menghadiri pernikahan kami,"}
             </p>
           </motion.div>
           <div className="px-4">
@@ -455,28 +467,30 @@ export default function Theme1({
                     className="w-[140px] mx-auto"
                   />
                 </motion.div>
-                <motion.div
-                  initial={{ opacity: 0, y: 100 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 1,
-                    ease: "easeInOut",
-                    delay: 0.6,
-                  }}
-                  viewport={{ once: false }}
-                  className="py-6"
-                >
-                  <p className="text-center text-xl font-recoleta-alt uppercase font-semibold mb-1">Akad Nikah</p>
-                  <p className="text-center text-sm font-medium font-recoleta text-theme1-primary">
-                    {undangan?.content?.akadTime}
-                  </p>
-                  <div
-                    className="text-center text-sm mt-2"
-                    dangerouslySetInnerHTML={{
-                      __html: nl2br(undangan?.content?.akadPlace),
+                {showEvent(text, undangan?.content?.akadTime, undangan?.content?.akadPlace) && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 100 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 1,
+                      ease: "easeInOut",
+                      delay: 0.6,
                     }}
-                  />
-                </motion.div>
+                    viewport={{ once: false }}
+                    className="py-6"
+                  >
+                    <p className="text-center text-xl font-recoleta-alt uppercase font-semibold mb-1">{text?.ceremony ?? "Akad Nikah"}</p>
+                    <p className="text-center text-sm font-medium font-recoleta text-theme1-primary">
+                      {undangan?.content?.akadTime}
+                    </p>
+                    <div
+                      className="text-center text-sm mt-2"
+                      dangerouslySetInnerHTML={{
+                        __html: nl2br(undangan?.content?.akadPlace),
+                      }}
+                    />
+                  </motion.div>
+                )}
                 <motion.div
                   initial={{ opacity: 0, y: 100 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -493,30 +507,32 @@ export default function Theme1({
                     className="w-[200px] mx-auto"
                   />
                 </motion.div>
-                <motion.div
-                  initial={{ opacity: 0, y: 100 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 1,
-                    ease: "easeInOut",
-                    delay: 0.7,
-                  }}
-                  viewport={{ once: false }}
-                  className="py-6"
-                >
-                  <p className="text-center text-xl font-recoleta-alt uppercase font-semibold mb-1">
-                    Resepsi Nikah
-                  </p>
-                  <p className="text-center text-sm font-medium font-recoleta-alt text-theme1-primary">
-                    {undangan?.content?.resepsiTime}
-                  </p>
-                  <div
-                    className="text-center text-sm mt-2"
-                    dangerouslySetInnerHTML={{
-                      __html: nl2br(undangan?.content?.resepsiPlace),
+                {showEvent(text, undangan?.content?.resepsiTime, undangan?.content?.resepsiPlace) && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 100 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 1,
+                      ease: "easeInOut",
+                      delay: 0.7,
                     }}
-                  />
-                </motion.div>
+                    viewport={{ once: false }}
+                    className="py-6"
+                  >
+                    <p className="text-center text-xl font-recoleta-alt uppercase font-semibold mb-1">
+                      Resepsi Nikah
+                    </p>
+                    <p className="text-center text-sm font-medium font-recoleta-alt text-theme1-primary">
+                      {undangan?.content?.resepsiTime}
+                    </p>
+                    <div
+                      className="text-center text-sm mt-2"
+                      dangerouslySetInnerHTML={{
+                        __html: nl2br(undangan?.content?.resepsiPlace),
+                      }}
+                    />
+                  </motion.div>
+                )}
               </div>
             </div>
           </div>
@@ -530,6 +546,7 @@ export default function Theme1({
                 delay: 0.9,
               }}
               viewport={{ once: false }}
+              className="flex flex-col gap-6 items-center"
             >
               <Link
                 href={undangan?.content?.gmaps ?? ""}
@@ -540,6 +557,8 @@ export default function Theme1({
                   <span>Lihat di Google Maps</span>
                 </Button>
               </Link>
+              <SaveToCalendar content={undanganData?.content} slug={slug} tamuId={tamuData?.id}
+                className={cn(buttonVariants(), "bg-theme1-primary hover:bg-theme1-primary text-white hover:text-white font-semibold")} />
             </motion.div>
             {undangan?.content?.streamLink && (
               <motion.div
@@ -553,7 +572,7 @@ export default function Theme1({
                 viewport={{ once: false }}
               >
                 <p className="text-sm text-black font-semibold text-center pb-3">
-                  Virtual Akad session:
+                  {text ? "Siaran langsung acara:" : "Virtual Akad session:"}
                 </p>
                 <Link
                   href={undangan?.content?.streamLink ?? ""}

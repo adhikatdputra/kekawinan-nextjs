@@ -3,7 +3,10 @@
 import { useEffect, useState, type ComponentProps } from "react";
 import { motion, MotionConfig, useReducedMotion } from "motion/react";
 import type Theme16 from "./theme16";
+import SaveToCalendar from "@/components/card/save-to-calendar";
 import { formatDateId } from "@/helper/date";
+import InvitationQuote from "@/components/card/invitation-quote";
+import { showEvent } from "@/lib/invitation-text";
 import { Button } from "../ui/button";
 import GaleriCards from "../card/galeri-cards";
 import LoveStoryTimeline from "../card/love-story-timeline";
@@ -69,6 +72,7 @@ export default function Theme17({ undanganData, tamuData, onPlayMusic, isPlayMus
   const [opened, setOpened] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
   const c = undanganData.content;
+  const text = c?.customText;
   const duo = <img src="/images/theme17/wedding-duo.webp" width={1536} height={1024} alt="Pasangan karakter biru dan pink bergandengan tangan" className={styles.duo} />;
   const qr = <FloatingQrButton tamu={tamuData} tamuId={tamuData?.id ?? ""} slug={slug} content={c ?? null} bgColor="bg-blue-700" iconColor="text-white" />;
 
@@ -112,7 +116,9 @@ export default function Theme17({ undanganData, tamuData, onPlayMusic, isPlayMus
       <motion.section {...reveal} id="theme17-couple" className={styles.section}>
         <p className={styles.eyebrow}>DUA ORANG, SATU CERITA</p>
         <h2>We’re better together.</h2>
-        <p>Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk merayakan pernikahan kami.</p>
+        {text?.greeting && <p>{text.greeting}</p>}
+        <p>{text?.opening ?? "Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk merayakan pernikahan kami."}</p>
+        {text?.quote && <p><InvitationQuote text={text} /></p>}
         <div className={styles.people}>
           <motion.article {...reveal} className={styles.pink}>
             <div className={styles.portraitGroup}>
@@ -135,8 +141,9 @@ export default function Theme17({ undanganData, tamuData, onPlayMusic, isPlayMus
         <p className={styles.eyebrow}>CATAT TANGGALNYA</p><h2>Let’s celebrate!</h2>
         <p>{c?.dateWedding && formatDateId(c.dateWedding)}</p>
         <Countdown key={c?.dateWedding} date={c?.dateWedding} />
-        {[{ title: "Akad Nikah", time: c?.akadTime, place: c?.akadPlace }, { title: "Resepsi", time: c?.resepsiTime, place: c?.resepsiPlace }].map(event => <motion.article {...reveal} className={styles.event} key={event.title}><h3>{event.title}</h3><strong>{event.time}</strong><p className="whitespace-pre-line">{event.place}</p></motion.article>)}
+        {[{ title: text?.ceremony ?? "Akad Nikah", time: c?.akadTime, place: c?.akadPlace }, { title: "Resepsi", time: c?.resepsiTime, place: c?.resepsiPlace }].filter(event => showEvent(text, event.time, event.place)).map(event => <motion.article {...reveal} className={styles.event} key={event.title}><h3>{event.title}</h3><strong>{event.time}</strong><p className="whitespace-pre-line">{event.place}</p></motion.article>)}
         {c?.gmaps && <a className={styles.link} href={c.gmaps} target="_blank" rel="noopener noreferrer">Buka Google Maps ↗</a>}
+        <SaveToCalendar content={c} slug={slug} tamuId={tamuData?.id} className={styles.link}>Simpan ke Calendar ↗</SaveToCalendar>
         {c?.streamLink && <a className={styles.link} href={c.streamLink} target="_blank" rel="noopener noreferrer">Tonton live streaming ↗</a>}
         <CharacterDecoration couple />
       </motion.section>
