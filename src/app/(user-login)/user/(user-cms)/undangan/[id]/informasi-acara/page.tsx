@@ -50,13 +50,15 @@ export default function InformasiAcaraPage() {
     },
   });
 
-  const handleUpdateUndanganContent = () => {
+  const handleUpdateUndanganContent = (afterSave?: () => void) => {
     updateUndanganContent({
       akadTime: akad_time,
       akadPlace: akad_place,
       resepsiTime: resepsi_time,
       resepsiPlace: resepsi_place,
       gmaps,
+    }, {
+      onSuccess: ({ data }) => { if (data.success) afterSave?.(); },
     });
   };
 
@@ -135,7 +137,12 @@ export default function InformasiAcaraPage() {
         </CmsField>
       </CmsSection>
 
-      <CmsSaveBar onSave={handleUpdateUndanganContent} pending={isUpdating} />
+      <CmsSaveBar
+        onSave={handleUpdateUndanganContent}
+        pending={isUpdating}
+        disabled={!undanganContent}
+        next={{ href: `/user/undangan/${id}/tamu-undangan`, label: "Kelola tamu" }}
+      />
     </div>
   );
 }

@@ -9,13 +9,13 @@ import { cn } from "@/lib/utils";
 
 interface GaleriEditorialProps {
   galeri: UndanganGaleri[];
+  layout?: "editorial" | "album";
   className?: string;
   frameClassName?: string;
   label?: string;
 }
 
-/** One full-width photograph followed by paired portraits, with an accessible full-image viewer. */
-export default function GaleriEditorial({ galeri, className, frameClassName, label = "Kenangan pernikahan" }: GaleriEditorialProps) {
+export default function GaleriEditorial({ galeri, layout = "editorial", className, frameClassName, label = "Kenangan pernikahan" }: GaleriEditorialProps) {
   const [active, setActive] = useState<number | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   if (!galeri.length) return null;
@@ -24,15 +24,22 @@ export default function GaleriEditorial({ galeri, className, frameClassName, lab
 
   return <>
     <div className={cn("grid grid-cols-2 gap-3", className)} aria-label={label}>
-      {galeri.map((photo, index) => <button key={photo.id} type="button"
-        aria-label={`Buka foto ${index + 1} dari ${galeri.length}: ${label}`}
-        onClick={event => { triggerRef.current = event.currentTarget; setActive(index); }}
-        className={cn("group relative block min-h-11 overflow-hidden border border-brand-line bg-brand-cream p-1.5 text-inherit focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current", index % 5 === 0 && "col-span-2", frameClassName)}>
-        <Image src={photo.image} alt={`${label}, foto ${index + 1}`} width={700} height={850} loading="lazy"
-          sizes={index % 5 === 0 ? "(max-width: 560px) 85vw, 420px" : "(max-width: 560px) 42vw, 210px"}
-          className={cn("w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]", index % 5 === 0 ? "aspect-[4/3]" : "aspect-[3/4]")} />
-        <span aria-hidden="true" className="absolute right-3 bottom-3 grid size-8 place-items-center rounded-full bg-black/55 text-white"><IconArrowsMaximize size={15} /></span>
-      </button>)}
+      {galeri.map((photo, index) => {
+        const wide = layout === "album"
+          ? index === 0 || (index === galeri.length - 1 && galeri.length % 2 === 0)
+          : index % 5 === 0;
+        return (
+          <button key={photo.id} type="button"
+            aria-label={`Buka foto ${index + 1} dari ${galeri.length}: ${label}`}
+            onClick={event => { triggerRef.current = event.currentTarget; setActive(index); }}
+            className={cn("group relative block min-h-11 overflow-hidden border border-brand-line bg-brand-cream p-1.5 text-inherit focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current", wide && "col-span-2", frameClassName)}>
+            <Image src={photo.image} alt={`${label}, foto ${index + 1}`} width={700} height={850} loading="lazy"
+              sizes={wide ? "(max-width: 560px) 85vw, 420px" : "(max-width: 560px) 42vw, 210px"}
+              className={cn("w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]", wide ? "aspect-[4/3]" : "aspect-[3/4]")} />
+            <span aria-hidden="true" className="absolute right-3 bottom-3 grid size-8 place-items-center rounded-full bg-black/55 text-white"><IconArrowsMaximize size={15} /></span>
+          </button>
+        );
+      })}
     </div>
     <p className="mt-4 text-center text-xs opacity-70">Sentuh foto untuk melihat lebih dekat.</p>
     <Dialog open={active !== null} onOpenChange={open => { if (!open) setActive(null); }}>

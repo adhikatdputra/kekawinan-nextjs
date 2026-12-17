@@ -39,6 +39,7 @@ import undanganApi from "@/frontend/api/undangan";
 import { formatDate } from "@/helper/date";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/frontend/composable/useAuth";
+import { TRAKTEER_URL } from "@/frontend/constants/contact";
 
 const focusRing =
   "focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-focus";
@@ -209,10 +210,15 @@ export function AppSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <Button
+                asChild
                 variant="outline"
                 className="min-h-11 w-full rounded-xl border-brand-pink-deep bg-brand-pink font-bold text-brand-rose hover:bg-brand-pink-deep hover:text-brand-rose"
               >
-                Dukung Kami Sekarang
+                <a href={TRAKTEER_URL} target="_blank" rel="noopener noreferrer">
+                  Dukung Kami Sekarang
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                  <span className="sr-only">(buka di tab baru)</span>
+                </a>
               </Button>
             </SidebarMenuItem>
           </SidebarMenu>

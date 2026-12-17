@@ -22,6 +22,7 @@ import creditsApi from "@/frontend/api/credits";
 
 const navLinks = [
   { href: "/tema", label: "Tema" },
+  { href: "/blog", label: "Blog" },
   { href: "/about", label: "Tentang Kami" },
   { href: "/faq", label: "FAQ" },
 ];

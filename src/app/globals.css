@@ -183,6 +183,23 @@
   --color-brand-leaf: #34734c;
   --color-brand-line: #d7e2d8;
   --color-brand-cream: #fffdf5;
+  --color-adat-paper: #fff6e3;
+  --color-adat-ink: #45261e;
+  --color-minang-maroon: #590e1a;
+  --color-minang-gold: #f2ce83;
+  --color-minang-brass: #a26c28;
+  --color-toba-red: #92291c;
+  --color-toba-ivory: #f6e5cb;
+  --color-jogja-teal: #103e3c;
+  --color-jogja-gold: #f6d99c;
+  --color-jogja-brass: #997039;
+  --color-garden-ivy: #204c40;
+  --color-garden-rose: #883b50;
+  --color-garden-blush: #fae9e2;
+  --color-garden-gold: #b18146;
+  --color-adat-accent: var(--adat-accent);
+  --color-adat-trim: var(--adat-trim);
+  --color-adat-line: var(--adat-line);
   --color-alpine-paper: #f7f5eb;
   --color-alpine-ink: #253e35;
   --color-alpine-muted: #596b60;
@@ -246,6 +263,51 @@
 
 @utility container {
   @apply mx-auto px-4 md:px-6 lg:px-8;
+}
+
+@utility adat-minang {
+  --adat-accent: var(--color-minang-maroon);
+  --adat-trim: var(--color-minang-gold);
+  --adat-line: var(--color-minang-brass);
+}
+
+@utility adat-toba {
+  --adat-accent: var(--color-toba-red);
+  --adat-trim: var(--color-toba-ivory);
+  --adat-line: var(--color-toba-red);
+}
+
+@utility adat-jogja {
+  --adat-accent: var(--color-jogja-teal);
+  --adat-trim: var(--color-jogja-gold);
+  --adat-line: var(--color-jogja-brass);
+}
+
+@keyframes garden-wing {
+  from { transform: rotateY(8deg); }
+  to { transform: rotateY(74deg); }
+}
+
+@keyframes adat-canopy {
+  0% { transform: scale(3.6) rotate(8deg); }
+  60% { transform: translate(-70%, -40%) scale(1.35); }
+  100% { transform: none; }
+}
+
+@keyframes adat-house {
+  from { transform: translateY(46%) scale(1.35); }
+}
+
+@keyframes adat-flowers {
+  from { transform: translate(-80%, 45%) rotate(-25deg); }
+}
+
+@keyframes adat-arch {
+  from { transform: scale(.55); opacity: 0; }
+}
+
+@keyframes adat-rise {
+  from { transform: translateY(22px); opacity: 0; }
 }
 
 @keyframes marquee-left {

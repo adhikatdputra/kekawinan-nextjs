@@ -8,12 +8,15 @@ import { isUndanganExpired } from '@/lib/undangan-expiry'
  * A slug held by an expired undangan is released (same as the admin
  * "remove expired" action) so another user can take it. Slugs matching a
  * theme's componentName are reserved for theme demos; only admins (who create
- * those demos) may use them.
+ * those demos) may use them. "blog" is refused for everyone: guest links
+ * (/blog/{id_tamu}) would hit the blog article route and 404.
  */
 export async function claimPermalink(
   permalink: string,
   { isAdmin }: { isAdmin: boolean },
 ): Promise<{ ok: true } | { ok: false }> {
+  if (permalink.toLowerCase() === 'blog') return { ok: false }
+
   if (!isAdmin) {
     const reserved = await prisma.theme.findFirst({
       where: { componentName: { equals: permalink, mode: 'insensitive' } },

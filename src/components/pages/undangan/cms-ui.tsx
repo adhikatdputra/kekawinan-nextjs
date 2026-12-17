@@ -1,4 +1,5 @@
-import { IconLoader2 } from "@tabler/icons-react";
+import { IconArrowRight, IconLoader2 } from "@tabler/icons-react";
+import { useRouter } from "next/navigation";
 
 // Shared look for the "Isi undangan" form pages, matching the homepage brand
 
@@ -76,32 +77,44 @@ export function CmsField({
 /** Save button pinned to the bottom of the content card so it stays reachable on long forms */
 export function CmsSaveBar({
   onSave,
+  next,
   pending,
   disabled,
   label = "Simpan perubahan",
 }: {
-  onSave: () => void;
+  onSave: (afterSave?: () => void) => void;
+  next?: { href: string; label: string };
   pending: boolean;
   disabled?: boolean;
   label?: string;
 }) {
+  const router = useRouter();
   return (
     <div className="sticky bottom-0 z-10 -mx-4 -mb-4 rounded-b-2xl border-t border-brand-line bg-white/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:-mb-6 sm:px-6">
-      <button
-        type="button"
-        onClick={onSave}
-        disabled={pending || disabled}
-        className={`${cmsPrimaryButton} w-full sm:w-auto`}
-      >
-        {pending ? (
-          <>
-            <IconLoader2 size={18} className="animate-spin" aria-hidden="true" />
-            Menyimpan…
-          </>
-        ) : (
-          label
+      {next && <p className="mb-2 text-sm text-brand-muted">Berikutnya <strong className="text-brand-ink">{next.label}</strong></p>}
+      <div className="flex flex-wrap gap-2">
+        {next && (
+          <button type="button" className={`${cmsSecondaryButton} px-3 motion-reduce:transition-none`}
+            onClick={() => onSave()} disabled={pending || disabled}>
+            Simpan
+          </button>
         )}
-      </button>
+        <button
+          type="button"
+          onClick={() => onSave(next ? () => router.push(next.href) : undefined)}
+          disabled={pending || disabled}
+          className={`${cmsPrimaryButton} grow px-3 motion-reduce:transition-none sm:grow-0 sm:px-5`}
+        >
+          {pending ? (
+            <>
+              <IconLoader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" />
+              Menyimpan…
+            </>
+          ) : next ? (
+            <>Simpan &amp; lanjut <IconArrowRight size={16} aria-hidden="true" /></>
+          ) : label}
+        </button>
+      </div>
     </div>
   );
 }

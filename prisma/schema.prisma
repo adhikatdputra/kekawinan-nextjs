@@ -391,3 +391,21 @@ enum UserCreditStatus {
   AVAILABLE
   USED
 }
+
+/// Artikel /blog, dikelola dari /admin/blog. content berisi Markdown.
+model BlogPost {
+  id          String    @id @db.VarChar(64)
+  slug        String    @unique @db.VarChar(200)
+  title       String    @db.VarChar(255)
+  description String    @default("") @db.VarChar(255)
+  cover       String?
+  coverAlt    String    @default("") @db.VarChar(255)
+  content     String    @default("")
+  isPublished Boolean   @default(false)
+  /// Waktu tayang. isPublished dengan tanggal di masa depan = dijadwalkan (lihat blogStatus)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("tbl_blog_posts")
+}

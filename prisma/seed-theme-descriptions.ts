@@ -281,6 +281,79 @@ Foto pasangan dibingkai seperti cetakan foto perjalanan dengan rangkaian pakis, 
 
 Cocok untuk pasangan yang suka mendaki atau berlibur ke alam, atau ingin undangan yang tenang dan sejuk dengan nuansa hijau dan krem.`,
   },
+  {
+    componentName: "Theme22",
+    name: "Suntiang",
+    keywords: [
+      "undangan pernikahan adat Minang",
+      "undangan digital Padang",
+      "undangan pernikahan Minangkabau",
+      "undangan Rumah Gadang",
+      "undangan digital songket",
+      "tema undangan Suntiang",
+    ],
+    metaDescription:
+      "Lihat demo Suntiang, undangan pernikahan digital adat Minang dengan sampul songket marun, suntiang emas, dan animasi Rumah Gadang.",
+    description: `Suntiang menghadirkan suasana pernikahan adat Minangkabau lewat sampul merah marun dengan motif songket keemasan. Di tengah sampul, ilustrasi suntiang emas menghiasi nama kalian.
+
+Saat tamu membuka undangan, ranting berbunga perlahan menyibak, memperlihatkan Rumah Gadang di kaki bukit. Nama kalian dan tanggal pernikahan lalu muncul dalam bingkai lengkung berwarna gading.
+
+Bunga sepatu merah dan melati putih menghiasi bingkai oval foto mempelai. Motif songket dari sampul kembali membingkai jadwal akad dan resepsi.`,
+  },
+  {
+    componentName: "Theme23",
+    name: "Gorga Toba",
+    keywords: [
+      "undangan pernikahan Batak Toba",
+      "undangan digital Batak",
+      "undangan motif ulos",
+      "undangan gorga Batak",
+      "undangan pernikahan Danau Toba",
+    ],
+    metaDescription:
+      "Lihat demo Gorga Toba, undangan pernikahan digital bernuansa Batak Toba dengan motif ulos, ornamen gorga, dan ilustrasi rumah bolon di tepi Danau Toba.",
+    description: `Sampul Gorga Toba terinspirasi dari tenun ulos. Motif merah dan putih membingkai nama kalian di atas latar hitam bertekstur kain. Di tengah sampul, sepasang sulur gorga bertemu dalam bentuk bunga.
+
+Saat undangan dibuka, ranting kamboja menyibak dan rumah bolon muncul di tepi Danau Toba. Bunga kecombrang merah dan anggrek putih mengapit pemandangan danau. Nama kalian dan tanggal pernikahan tampil dalam bingkai lengkung berwarna gading.
+
+Sapaan “Horas!” mengantar tamu ke bagian mempelai. Foto kalian berdua hadir di penutup bersama ucapan “Mauliate”.`,
+  },
+  {
+    componentName: "Theme24",
+    name: "Senja di Taman Sari",
+    keywords: [
+      "undangan pernikahan Jawa Jogja",
+      "undangan digital Yogyakarta",
+      "undangan batik kawung",
+      "undangan pernikahan hijau emas",
+      "undangan Taman Sari",
+    ],
+    metaDescription:
+      "Lihat demo Senja di Taman Sari, undangan pernikahan Jawa bernuansa Jogja dengan batik kawung, ilustrasi kolam saat senja, dan cerita dalam kartu pos.",
+    description: `Sepasang burung keemasan bertengger di atas nama kalian. Motif batik kawung membingkai sampul hijau tua dengan sentuhan emas.
+
+Saat tamu membuka undangan, ranting bugenvil perlahan menyibak. Di baliknya, cahaya senja memantul di kolam Taman Sari, Yogyakarta. Sapaan “Sugeng rawuh” mengantar tamu ke potret kalian yang dihiasi melati dan tangkai padi.
+
+Di bagian Cerita Kami, setiap kenangan hadir sebagai kartu pos berprangko burung emas. Tamu bisa menggeser kartu untuk mengikuti kisah kalian dari pertemuan pertama hingga hari pernikahan.`,
+  },
+  {
+    componentName: "Theme25",
+    name: "Taman Amora",
+    keywords: [
+      "undangan pernikahan garden",
+      "undangan digital taman bunga",
+      "undangan pernikahan floral",
+      "undangan animasi kupu-kupu",
+      "undangan gerbang taman",
+    ],
+    metaDescription:
+      "Buka gerbang Taman Amora, undangan pernikahan digital bertema taman bunga dengan dua kupu-kupu yang terbang saat gerbang terbuka.",
+    description: `Mawar merah muda dan wisteria ungu menjuntai di atas nama kalian. Di bawahnya, dua kupu-kupu hinggap di antara bunga-bunga yang mengapit gerbang hijau berujung emas.
+
+Saat tamu membuka undangan, kedua daun gerbang berayun dan sepasang kupu-kupu terbang mengitari nama kalian. Di balik gerbang tampak jalan setapak menuju gazebo di tengah taman.
+
+Rangkaian bunga menghiasi kedua sudut bawah bingkai emas. Sudut foto mempelai membulat lembut, mengikuti lengkung bingkai. Hamparan bunga warna pastel menghiasi bagian penutup.`,
+  },
 ];
 
 // Tanpa argumen: semua tema. Dengan argumen: hanya tema itu, mis.

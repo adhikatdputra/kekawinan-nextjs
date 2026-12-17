@@ -23,8 +23,15 @@ export default function AuthStore() {
         toast.error("Email/Password anda salah, silahkan coba lagi atau lupa password");
       }
     },
-    onError: () => {
-      toast.error("Email/Password anda salah, silahkan coba lagi atau lupa password");
+    onError: (error: unknown) => {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      toast.error(
+        status === 401
+          ? "Email/Password anda salah, silahkan coba lagi atau lupa password"
+          : status === 403
+            ? "Akun kamu sedang tidak aktif."
+            : "Login gagal. Cek koneksi internetmu lalu coba lagi."
+      );
     },
   });
 

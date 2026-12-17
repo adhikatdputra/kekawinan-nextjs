@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="iron">
+      <stop stop-color="#112e2a"/><stop offset=".42" stop-color="#507364"/>
+      <stop offset=".65" stop-color="#27493e"/><stop offset="1" stop-color="#112a26"/>
+    </linearGradient>
+    <linearGradient id="brass">
+      <stop stop-color="#92612e"/><stop offset=".35" stop-color="#ffe6a3"/>
+      <stop offset=".7" stop-color="#d7a652"/><stop offset="1" stop-color="#835326"/>
+    </linearGradient>
+    <g id="lily" fill="url(#brass)" stroke="#755328" stroke-width=".65">
+      <path d="M0 0C-13-14-2-21 0-28C2-21 13-14 0 0M-2 1C-13-3-19-19-8-14Q-11-9-2 1M2 1C13-3 19-19 8-14Q11-9 2 1"/>
+      <rect x="-6" y="0" width="12" height="4" rx="2"/>
+    </g>
+    <g id="scroll" stroke="#234138" stroke-width="3" stroke-linejoin="round" fill="none">
+      <path d="M0 0C16-1 29-23 24-34C19-46 5-38 10-30Q14-26 17-32M0 0C30-15 51-1 52-24C53-41 36-41 34-32Q33-23 42-25"/>
+      <path d="M0 0C16-1 29-23 24-34M0 0C30-15 51-1 52-24" stroke="#82a088" stroke-width=".8"/>
+      <path d="M15-8Q31-28 40-19Q37-10 15-8" fill="url(#brass)" stroke="#8a6330" stroke-width=".7"/>
+    </g>
+    <g id="panel">
+      <path d="M0 0Q29 18 0 38Q-29 18 0 0Z" fill="none" stroke="#1b382f" stroke-width="3"/>
+      <circle cy="19" r="5" fill="url(#brass)"/>
+    </g>
+    <path id="arch" d="M0 118C75 118 108 45 200 45"/>
+  </defs>
+  <g stroke="#203e36" stroke-width="4" fill="none">
+    <path d="M26 110V391M54 98V391M82 82V391M110 65V391M138 53V391M166 42V391"/>
+    <path d="M26 110V391M54 98V391M82 82V391M110 65V391M138 53V391M166 42V391" stroke="#648779" stroke-width="1"/>
+    <use href="#arch" stroke-width="9"/>
+    <use href="#arch" stroke="url(#brass)" stroke-width="2"/>
+    <use href="#arch" y="17"/>
+    <path d="M0 309H200M0 351H200M0 390H200" stroke-width="8"/>
+    <path d="M0 309H200M0 351H200M0 390H200" stroke="url(#brass)" stroke-width="1.6"/>
+  </g>
+  <g transform="translate(0 311)">
+    <use href="#panel" x="12"/><use href="#panel" x="40"/><use href="#panel" x="68"/>
+    <use href="#panel" x="96"/><use href="#panel" x="124"/><use href="#panel" x="152"/><use href="#panel" x="180"/>
+  </g>
+  <use href="#scroll" transform="translate(4 114) rotate(-16)"/>
+  <use href="#scroll" transform="translate(60 99) rotate(-30)"/>
+  <use href="#scroll" transform="translate(111 70) rotate(-22)"/>
+  <use href="#scroll" transform="translate(195 48) scale(-.66 .7)"/>
+  <use href="#scroll" transform="translate(4 306) scale(1.55 1.7)"/>
+  <use href="#scroll" transform="translate(194 306) scale(-1.9 2.1)"/>
+  <use href="#scroll" transform="translate(193 64) scale(-1.55 -1.75)"/>
+  <path d="M6 136C6 192 86 191 75 249C68 285 18 280 20 248C21 226 46 222 50 242Q50 254 40 251" fill="none" stroke="#213f34" stroke-width="4"/>
+  <g fill="url(#iron)">
+    <rect x="0" y="75" width="12" height="323" rx="2"/>
+    <rect x="190" y="30" width="10" height="366" rx="2"/>
+  </g>
+  <g fill="url(#brass)">
+    <circle cx="7" cy="71" r="9"/>
+    <rect x="0" y="82" width="15" height="6"/><rect x="0" y="137" width="15" height="8"/>
+    <rect x="186" y="40" width="14" height="9"/><rect x="186" y="304" width="14" height="11"/>
+    <circle cx="184" cy="193" r="8"/>
+  </g>
+  <use href="#lily" x="193" y="30"/>
+  <use href="#lily" x="60" y="94"/>
+  <use href="#lily" x="111" y="64"/>
+</svg>

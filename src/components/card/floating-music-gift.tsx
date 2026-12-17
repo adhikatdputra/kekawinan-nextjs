@@ -8,12 +8,14 @@ export const FloatingMusicGift = ({
   bgColor = "bg-green-kwn",
   iconColor = "text-white",
   darkMode = false,
+  aboveQr = false,
   giftLength,
   slug,
   tamuId,
 }: {
-  onPlayMusic: () => void;
-  onOpenGift: () => void;
+  onPlayMusic?: () => void;
+  onOpenGift?: () => void;
+  aboveQr?: boolean;
   isPlayMusic: boolean;
   bgColor?: string;
   iconColor?: string;
@@ -23,29 +25,28 @@ export const FloatingMusicGift = ({
   tamuId?: string;
 }) => {
   return (
-    <div className="fixed bottom-6 right-4 z-[9999]">
+    <div className={`fixed right-4 z-[9999] ${aboveQr ? "bottom-20" : "bottom-6"}`}>
       <div className="flex flex-col items-center gap-4">
-        <button
+        {onPlayMusic && <button
+          aria-label={isPlayMusic ? "Jeda musik" : "Putar musik"}
           onClick={onPlayMusic}
           className={`${
             darkMode ? "bg-white text-black rounded-full p-2" : "text-black"
           }`}
         >
           {isPlayMusic ? <IconMusic /> : <IconMusicOff />}
-        </button>
-        <button
+        </button>}
+        {onOpenGift && <button
+          aria-label="Buka hadiah pernikahan"
           onClick={onOpenGift}
           className={`${bgColor} ${iconColor} rounded-full p-2`}
         >
           <IconGiftFilled />
-        </button>
+        </button>}
         {giftLength > 0 && (
-          <Link href={tamuId ? `/${slug}/gift?id=${tamuId}` : `/${slug}/gift`} target="_blank">
-            <button
-              className={`bg-green-950 ${iconColor} rounded-full p-2 -mt-1`}
-            >
-              <IconGiftCardFilled />
-            </button>
+          <Link href={tamuId ? `/${slug}/gift?id=${tamuId}` : `/${slug}/gift`} target="_blank"
+            aria-label="Lihat daftar kado" className={`bg-green-950 ${iconColor} rounded-full p-2 -mt-1`}>
+            <IconGiftCardFilled />
           </Link>
         )}
       </div>

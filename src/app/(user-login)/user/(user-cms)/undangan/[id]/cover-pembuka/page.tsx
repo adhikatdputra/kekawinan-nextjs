@@ -102,7 +102,7 @@ export default function CoverPembukaPage() {
     setMusic(file);
   };
 
-  const handleUpdateUndanganContent = async () => {
+  const handleUpdateUndanganContent = async (afterSave?: () => void) => {
     let imgThumbnailUrl = img_thumbnail;
     let imgBgUrl = img_bg;
     let musicUrl = undanganContent?.music || "";
@@ -136,6 +136,8 @@ export default function CoverPembukaPage() {
         imgThumbnail: imgThumbnailUrl,
         imgBg: imgBgUrl,
         music: musicUrl,
+      }, {
+        onSuccess: ({ data }) => { if (data.success) afterSave?.(); },
       });
     } catch (error) {
       const message = (error as ApiError)?.response?.data?.message;
@@ -170,7 +172,7 @@ export default function CoverPembukaPage() {
     <div className="flex flex-col gap-6 text-brand-ink">
       <CmsPageHeader
         title="Cover pembuka"
-        description="Halaman pertama yang dilihat tamu. Isi semuanya supaya undangan tampil maksimal."
+        description="Isi nama pengantin dan tanggal pernikahan. Pilih Simpan & lanjut untuk melengkapi data mempelai."
       />
 
       <CmsSection title="Tanggal & judul">
@@ -318,7 +320,12 @@ export default function CoverPembukaPage() {
         </CmsField>
       </CmsSection>
 
-      <CmsSaveBar onSave={handleUpdateUndanganContent} pending={isSaving || isUpdating} />
+      <CmsSaveBar
+        onSave={handleUpdateUndanganContent}
+        pending={isSaving || isUpdating}
+        disabled={!undanganContent}
+        next={{ href: `/user/undangan/${id}/informasi-mempelai`, label: "Informasi mempelai" }}
+      />
     </div>
   );
 }

@@ -5,6 +5,7 @@
 type Corner = "tl" | "tr" | "bl" | "br" | "strip";
 
 type Decor = {
+  fallbackImage?: string;
   // Light tone of the theme's accent, readable on the dark photo overlay
   accent: string;
   images: { src: string; at: Corner }[];
@@ -28,6 +29,30 @@ const THEME_DECOR: Record<string, Decor> = {
   theme13: { accent: "#F48FB1", images: [] },
   theme14: { accent: "#C8C1F0", images: [] },
   theme15: { accent: "#D4B060", images: [{ src: "/images/theme3/daunkiri.png", at: "bl" }, { src: "/images/theme3/bunga.png", at: "br" }] },
+  theme25: {
+    accent: "var(--color-garden-blush)",
+    fallbackImage: "/images/theme25/taman.webp",
+    images: [
+      { src: "/images/theme25/kanopi.webp", at: "tl" },
+      { src: "/images/theme25/peoni.webp", at: "bl" },
+      { src: "/images/theme25/hortensia.webp", at: "br" },
+    ],
+  },
+  theme24: {
+    accent: "var(--color-jogja-gold)",
+    fallbackImage: "/images/theme24/kawung.webp",
+    images: [{ src: "/images/theme24/ranting.webp", at: "tl" }, { src: "/images/theme24/bunga.webp", at: "bl" }],
+  },
+  theme23: {
+    accent: "var(--color-toba-ivory)",
+    fallbackImage: "/images/theme23/ulos.webp",
+    images: [{ src: "/images/theme23/ranting.webp", at: "tl" }, { src: "/images/theme23/bunga.webp", at: "bl" }],
+  },
+  theme22: {
+    accent: "var(--color-minang-gold)",
+    fallbackImage: "/images/theme22/songket.webp",
+    images: [{ src: "/images/theme22/ranting.webp", at: "tl" }, { src: "/images/theme22/bunga.webp", at: "bl" }],
+  },
   theme21: { accent: "#DCE5D0", images: [{ src: "/images/theme21/mountain-dawn.webp", at: "strip" }] },
   theme20: { accent: "#E9C77B", images: [{ src: "/images/theme20/ondel-ondel.webp", at: "bl" }] },
   theme19: { accent: "#D9C99D", images: [{ src: "/images/theme19/siger-melati.webp", at: "bl" }] },
@@ -72,18 +97,18 @@ export default function UndanganDesktopBackdrop({
 }) {
   const decor = THEME_DECOR[componentName?.toLowerCase() ?? ""] ?? FALLBACK;
   const date = formatDate(dateWedding);
+  const background = imgBg || decor.fallbackImage;
 
   return (
     <div
       aria-hidden
       className="hidden lg:block fixed inset-y-0 left-0 right-[450px] overflow-hidden bg-gray-900 bg-cover bg-center"
-      style={imgBg ? { backgroundImage: `url(${imgBg})` } : undefined}
+      style={background ? { backgroundImage: `url(${background})` } : undefined}
     >
       {/* Dark overlay keeps white text readable on any photo */}
       <div className="absolute inset-0 bg-black/55" />
 
       {decor.images.map((img) => (
-        // eslint-disable-next-line @next/next/no-img-element
         <img
           key={img.src + img.at}
           src={img.src}

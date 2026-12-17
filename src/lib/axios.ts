@@ -30,8 +30,14 @@ instance.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error) => {
     const { response } = error;
+    // A 401 from the login endpoints means wrong credentials, not an expired
+    // session; redirecting would reload the page and wipe the error message.
+    const isLoginRequest = ["/auth/signin", "/auth/google"].includes(
+      error.config?.url
+    );
     if (
       response &&
+      !isLoginRequest &&
       (response.data.message === "Invalid credentials" ||
         response.status === 401)
     ) {

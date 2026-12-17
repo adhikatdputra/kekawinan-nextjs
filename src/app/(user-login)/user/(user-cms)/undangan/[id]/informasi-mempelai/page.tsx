@@ -21,6 +21,8 @@ export default function InformasiMempelaiPage() {
   const params = useParams();
   const id = params.id as string;
 
+  const [isUploading, setIsUploading] = useState(false);
+
   // Form Data
   const [name_male, setNameMale] = useState<string>("");
   const [name_female, setNameFemale] = useState<string>("");
@@ -58,31 +60,40 @@ export default function InformasiMempelaiPage() {
     },
   });
 
-  const handleUpdateUndanganContent = async () => {
-    let imgMaleUrl = img_male;
-    let imgFemaleUrl = img_female;
+  const handleUpdateUndanganContent = async (afterSave?: () => void) => {
+    setIsUploading(true);
+    try {
+      let imgMaleUrl = img_male;
+      let imgFemaleUrl = img_female;
 
-    if (male_upload) {
-      const res = await uploadApi.uploadImage(male_upload, "kekawinan/mempelai");
-      imgMaleUrl = res.data.data.url;
-    }
-    if (female_upload) {
-      const res = await uploadApi.uploadImage(female_upload, "kekawinan/mempelai");
-      imgFemaleUrl = res.data.data.url;
-    }
+      if (male_upload) {
+        const res = await uploadApi.uploadImage(male_upload, "kekawinan/mempelai");
+        imgMaleUrl = res.data.data.url;
+      }
+      if (female_upload) {
+        const res = await uploadApi.uploadImage(female_upload, "kekawinan/mempelai");
+        imgFemaleUrl = res.data.data.url;
+      }
 
-    updateUndanganContent({
-      nameMale: name_male,
-      nameFemale: name_female,
-      fatherMale: father_male,
-      motherMale: mother_male,
-      fatherFemale: father_female,
-      motherFemale: mother_female,
-      maleNo: male_no,
-      femaleNo: female_no,
-      imgMale: imgMaleUrl,
-      imgFemale: imgFemaleUrl,
-    });
+      updateUndanganContent({
+        nameMale: name_male,
+        nameFemale: name_female,
+        fatherMale: father_male,
+        motherMale: mother_male,
+        fatherFemale: father_female,
+        motherFemale: mother_female,
+        maleNo: male_no,
+        femaleNo: female_no,
+        imgMale: imgMaleUrl,
+        imgFemale: imgFemaleUrl,
+      }, {
+        onSuccess: ({ data }) => { if (data.success) afterSave?.(); },
+      });
+    } catch {
+      toast.error("Foto mempelai gagal diunggah. Coba lagi.");
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   useEffect(() => {
@@ -200,7 +211,12 @@ export default function InformasiMempelaiPage() {
         ))}
       </div>
 
-      <CmsSaveBar onSave={handleUpdateUndanganContent} pending={isUpdating} />
+      <CmsSaveBar
+        onSave={handleUpdateUndanganContent}
+        pending={isUploading || isUpdating}
+        disabled={!undanganContent}
+        next={{ href: `/user/undangan/${id}/informasi-acara`, label: "Informasi acara" }}
+      />
     </div>
   );
 }

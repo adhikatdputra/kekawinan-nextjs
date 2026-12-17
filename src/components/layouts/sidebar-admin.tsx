@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { ArrowLeftToLine, LayoutDashboard, UserRoundPlus, SwatchBook, Landmark, Ticket, Settings, Code2 } from "lucide-react";
+import { ArrowLeftToLine, LayoutDashboard, UserRoundPlus, SwatchBook, Landmark, Ticket, Settings, Code2, Newspaper } from "lucide-react";
 import useSession from "@/frontend/hook/useSession";
 import Link from "next/link";
 
@@ -39,6 +39,11 @@ export function AppSidebar() {
       title: "Tema Undangan",
       url: `/admin/theme`,
       icon: SwatchBook,
+    },
+    {
+      title: "Blog",
+      url: `/admin/blog`,
+      icon: Newspaper,
     },
     {
       title: "Kode Redeem",
@@ -90,7 +95,7 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     asChild
                     className={cn(
-                      pathname === item.url && "bg-gray-200 hover:bg-gray-200"
+                      (pathname === item.url || pathname.startsWith(`${item.url}/`)) && "bg-gray-200 hover:bg-gray-200"
                     )}
                   >
                     <Link href={item.url}>

@@ -15,6 +15,7 @@ const linkGroups = [
       { label: "Pilihan tema", href: "/tema" },
       { label: "Fitur", href: "/#fitur" },
       { label: "Cerita pengguna", href: "/#testimoni" },
+      { label: "Blog", href: "/blog" },
       { label: "FAQ", href: "/faq" },
     ],
   },

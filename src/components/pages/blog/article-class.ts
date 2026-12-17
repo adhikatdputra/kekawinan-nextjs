@@ -1,0 +1,3 @@
+/** Article typography, shared by /blog/[slug] and the admin editor so both look the same. */
+export const articleClass =
+  "text-[17px] leading-[1.8] wrap-break-word [&_a]:font-bold [&_a]:text-brand-green [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:rounded-2xl [&_blockquote]:bg-brand-pink [&_blockquote]:p-5 sm:[&_blockquote]:p-6 [&_blockquote>*+*]:mt-4 [&_h2]:font-recoleta-alt [&_h2]:text-[27px] [&_h2]:leading-tight [&_h2]:font-bold [&_h2]:text-balance sm:[&_h2]:text-[32px] [&_h3]:pt-2 [&_h3]:font-recoleta-alt [&_h3]:text-[22px] [&_h3]:leading-tight [&_h3]:font-bold [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-2xl [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_pre]:overflow-x-auto [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6";

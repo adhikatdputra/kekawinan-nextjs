@@ -6,7 +6,8 @@ import useSession from "@/frontend/hook/useSession";
 import { Button } from "@/components/ui/button";
 import {
   IconPlus,
-  IconAdjustments,
+  IconLayoutDashboard,
+  IconLink,
   IconUsers,
   IconEdit,
   IconTrash,
@@ -29,17 +30,12 @@ import {
   IconArrowsMinimize,
 } from "@tabler/icons-react";
 import { BrandCharacter } from "@/components/pages/home/brand-visual";
-import styles from "./undangan-list.module.css";
+import { cmsPrimaryButton, cmsSecondaryButton } from "@/components/pages/undangan/cms-ui";
 import ThemeRequiredDialog from "@/components/pages/undangan/theme-required-dialog";
 import PendingData from "@/components/ui/custom/pending-data";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "react-hot-toast";
 
 import {
@@ -81,12 +77,12 @@ import { Loader2, ShoppingBag } from "lucide-react";
 // Set to true when Shopee credit is ready to launch
 const isShowCredit = false;
 const UNDANGAN_PER_PAGE = 10;
+const action = `${cmsSecondaryButton} px-2 motion-reduce:transition-none sm:px-4`;
+const menuItem = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-brand-mint focus-visible:outline-2 focus-visible:outline-brand-focus";
 
 export default function UndanganListPage() {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [isOpenTrakteer, setIsOpenTrakteer] = useState(false);
   const [createdUndanganId, setCreatedUndanganId] = useState<string | null>(null);
-  const router = useRouter();
 
   const [isOpen, setIsOpen] = useState(false);
   const [isDialogExpanded, setIsDialogExpanded] = useState(false);
@@ -209,12 +205,8 @@ export default function UndanganListPage() {
     mutationFn: (data: UndanganBody) => undanganApi.createUndangan(data),
     onSuccess: (data) => {
       if (data.data.success) {
-        setIsOpen(false);
-        setSelectedItem(null);
-        setSelectedTheme(null);
-        toast.success("Undangan berhasil dibuat");
-        setCreatedUndanganId(data.data.data?.id ?? null);
-        setIsOpenTrakteer(true);
+        handleCancel();
+        setCreatedUndanganId(data.data.data.id);
         refetchUndangan();
         refetchCredits();
       } else {
@@ -356,20 +348,6 @@ export default function UndanganListPage() {
     }
   };
 
-  // Menutup popup sukses (via tombol maupun klik di luar) selalu: buka Trakteer
-  // di tab baru + arahkan ke halaman edit konten (cover pembuka).
-  // Navigasi current tab ditunda sedikit supaya tab baru sempat terbuka
-  // (kalau router.push jalan di gesture yang sama, browser membatalkan popup).
-  const handleSupportTrakteer = () => {
-    window.open("https://trakteer.id/partnerinaja/tip", "_blank", "noopener,noreferrer");
-    setIsOpenTrakteer(false);
-    const id = createdUndanganId;
-    setCreatedUndanganId(null);
-    if (id) {
-      setTimeout(() => router.push(`/user/undangan/${id}/cover-pembuka`), 150);
-    }
-  };
-
   const handleDeleteUndangan = () => {
     if (!selectedItem?.id) return;
     deleteUndangan(selectedItem.id, {
@@ -387,22 +365,28 @@ export default function UndanganListPage() {
 
   return (
     <>
-      <main className={styles.page}>
-      <header className={styles.hero}>
-        <div className={styles.heroInner}>
-          <div className={styles.welcome}>
-            <p className={styles.eyebrow}>Ruang persiapan kalian</p>
-            <h1>Halo{isLoaded && getUserName() ? <>, <span>{getUserName()}</span></> : ""}.</h1>
-            <p>Lanjutkan cerita kalian, siapkan detail acara, dan undang orang-orang tersayang.</p>
-            <div className={styles.heroActions}>
-              <Button onClick={openCreate} className={styles.createButton}><IconPlus size={18} />Buat undangan</Button>
+      <main className="min-h-[80vh] bg-brand-cream pt-[88px] text-brand-ink">
+      <header className="bg-brand-mint px-6 py-8 sm:py-12">
+        <div className="mx-auto grid max-w-[1160px] items-center gap-8 sm:grid-cols-[minmax(0,1.5fr)_1fr] lg:gap-16">
+          <div>
+            <p className="mb-3.5 text-sm font-bold">Ruang persiapan kalian</p>
+            <h1 className="font-recoleta-alt text-[clamp(2rem,3.5vw,3.4rem)] leading-[1.2] font-bold tracking-tight [overflow-wrap:anywhere]">
+              Halo{isLoaded && getUserName() ? <>, <span className="text-brand-leaf">{getUserName()}</span></> : ""}.
+            </h1>
+            <p className="mt-4 max-w-[520px] leading-relaxed text-brand-muted">Siapkan undangan, kirim ke tamu, dan pantau kehadiran mereka di sini.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button type="button" onClick={openCreate} className={cmsPrimaryButton}><IconPlus size={18} aria-hidden="true" />Buat undangan</button>
               {isShowCredit && !isAdmin && <Button variant="outline" onClick={() => setIsOpenRedeem(true)}><IconTicket size={18} />Tukar kode</Button>}
             </div>
           </div>
-          <div className={styles.heroArt} aria-hidden="true"><div className={styles.artBackdrop} /><BrandCharacter character="host" className={styles.host} /><BrandCharacter character="courier" className={styles.courier} /></div>
+          <div className="relative isolate mx-auto hidden aspect-[17/12] w-full max-w-[340px] sm:block" aria-hidden="true">
+            <div className="absolute inset-x-[4%] top-[8%] bottom-0 -z-10 rounded-[48%_48%_20px_20px] bg-brand-yellow" />
+            <BrandCharacter character="host" className="absolute bottom-0 -left-[8%] w-[67%]" />
+            <BrandCharacter character="courier" className="absolute right-[-5%] -bottom-1 w-[58%]" />
+          </div>
         </div>
       </header>
-      <div className={styles.listArea}>
+      <div className="mx-auto max-w-[1160px] px-4 pt-8 pb-24 sm:px-6 sm:pt-12">
         <div className="flex flex-col gap-10">
 
           {/* ── Credit Balance ──────────────────────────────────────────────── */}
@@ -453,55 +437,48 @@ export default function UndanganListPage() {
 
           {/* ── Daftar Undangan ─────────────────────────────────────────────── */}
           <div className="flex flex-col gap-4">
-            <div ref={listTopRef} className={`${styles.listHeading} scroll-mt-24`}><div><h2>Undangan kalian</h2><p>Pilih undangan untuk mengatur konten, tamu, dan kado.</p></div><Link href="/faq" className={styles.helpLink}>Butuh bantuan?</Link></div>
+            <div ref={listTopRef} className="scroll-mt-24">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 className="font-recoleta-alt text-[26px] font-bold">Undangan kalian</h2>
+                <Link href="/faq" className="text-sm text-brand-green underline underline-offset-4">Butuh bantuan?</Link>
+              </div>
+              {undangan?.some(item => item.collaboratorRole !== "CREW") && (
+                <p className="mt-2 text-sm leading-relaxed text-brand-muted">
+                  Mulai dari <strong>Isi undangan</strong>, cek hasilnya di <strong>Pratinjau</strong>, lalu buka <strong>Kelola tamu</strong> untuk mengirim lewat WhatsApp.
+                </p>
+              )}
+            </div>
             {isLoadingUndangan ? (
               <PendingData />
             ) : (undanganPage?.total_data ?? 0) === 0 ? (
-              <div className={styles.empty}><BrandCharacter character="courier" className={styles.emptyCharacter} /><h3>Cerita kalian mulai di sini.</h3><p>Buat undangan pertama, pilih tema, lalu isi detail hari bahagia kalian.</p><Button className={styles.createButton} onClick={openCreate}><IconPlus size={18} />Buat undangan pertama</Button></div>
+              <div className="rounded-2xl bg-brand-sky px-6 py-10 text-center">
+                <BrandCharacter character="courier" className="mx-auto mb-6 w-[140px]" />
+                <h3 className="font-recoleta-alt text-2xl font-bold">Buat undangan pertama kalian</h3>
+                <p className="mx-auto mt-3 mb-6 max-w-[420px] leading-relaxed text-brand-muted">Pilih tema, isi detail acara, lalu tambahkan tamu.</p>
+                <button type="button" className={cmsPrimaryButton} onClick={openCreate}><IconPlus size={18} aria-hidden="true" />Buat undangan</button>
+              </div>
             ) : (
               <div className="flex flex-col gap-4">
                 {undangan?.map((item: Undangan) => {
                   const role = item.collaboratorRole ?? "OWNER";
                   const isOwner = role === "OWNER";
 
-                  const roleConfig = {
-                    OWNER: {
-                      label: "Owner",
-                      icon: IconCrown,
-                      chip: "bg-amber-100 text-amber-700 border border-amber-200",
-                      accent: "border-l-border",
-                    },
-                    MEMBER: {
-                      label: "Member",
-                      icon: IconUserCheck,
-                      chip: "bg-blue-50 text-blue-600 border border-blue-200",
-                      accent: "border-l-border",
-                    },
-                    CREW: {
-                      label: "Crew",
-                      icon: IconTool,
-                      chip: "bg-purple-50 text-purple-600 border border-purple-200",
-                      accent: "border-l-border",
-                    },
-                  }[role] ?? {
-                    label: role,
-                    icon: IconCrown,
-                    chip: "bg-gray-100 text-gray-600 border border-gray-200",
-                    accent: "border-l-border",
-                  };
-
-                  const RoleIcon = roleConfig.icon;
+                  const isCrew = role === "CREW";
+                  const base = `/user/undangan/${item.id}`;
+                  const canFixTheme = !item.theme?.componentName && (isOwner || isAdmin);
+                  const { label, icon: RoleIcon, chip } = {
+                    OWNER: { label: "Pemilik", icon: IconCrown, chip: "bg-brand-mint text-brand-green" },
+                    MEMBER: { label: "Member", icon: IconUserCheck, chip: "bg-brand-sky text-brand-focus" },
+                    CREW: { label: "Crew", icon: IconTool, chip: "bg-brand-yellow text-brand-ink" },
+                  }[role];
 
                   return (
-                    <div
-                      key={item.id}
-                      className={styles.invitationCard}
-                    >
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <article key={item.id} className="rounded-2xl border border-brand-line bg-white p-4 sm:p-6">
+                      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
                         {/* Left: name + meta */}
                         <div className="flex flex-col gap-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <Link href={`/user/undangan/${item.id}/overview`} aria-label="Dashboard undangan" className={styles.invitationName}>{item.name}</Link>
+                            <Link href={`${base}/overview`} className="font-recoleta-alt text-xl font-bold [overflow-wrap:anywhere] hover:underline hover:underline-offset-4">{item.name}</Link>
                             {isExpired(item) &&
                               (isAdmin ? (
                                 <button
@@ -510,18 +487,18 @@ export default function UndanganListPage() {
                                   title="Perpanjang masa aktif"
                                   className="text-xs bg-red-100 text-red-600 border border-red-200 px-2 py-0.5 rounded-full hover:bg-red-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 transition-colors"
                                 >
-                                  Expired
+                                  Perpanjang masa aktif
                                 </button>
                               ) : (
-                                <span className="text-xs bg-red-100 text-red-600 border border-red-200 px-2 py-0.5 rounded-full">Expired</span>
+                                <span className="text-xs bg-red-100 text-red-600 border border-red-200 px-2 py-0.5 rounded-full">Kedaluwarsa</span>
                               ))}
                           </div>
-                          <p className={styles.permalink}>kekawinan.com/{item.permalink}</p>
+                          <p className="mb-1.5 text-sm text-brand-muted [overflow-wrap:anywhere]">kekawinan.com/{item.permalink}</p>
                           <div className="flex items-center gap-2 flex-wrap">
                             {/* Role chip */}
-                            <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${roleConfig.chip}`}>
+                            <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${chip}`}>
                               <RoleIcon size={11} />
-                              {roleConfig.label}
+                              {label}
                             </span>
                             {!isOwner && item.invitedByName && (
                               <span className="text-xs text-muted-foreground">
@@ -531,175 +508,85 @@ export default function UndanganListPage() {
                           </div>
                         </div>
 
-                        {/* Divider — mobile only */}
-                        <div className="border-t border-border sm:hidden" />
-
-                        {/* Right: actions — Desktop */}
-                        <div className={`hidden sm:flex items-center gap-1 shrink-0 flex-wrap ${styles.desktopActions}`}>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Link href={`/${item.permalink}/demo`} target="_blank" className="inline-flex items-center gap-1 text-xs font-medium text-green-kwn border border-green-kwn/40 hover:bg-green-kwn hover:text-white px-2 py-1 rounded-lg transition-colors">
-                                <IconExternalLink size={13} />
-                                Preview
-                              </Link>
-                            </TooltipTrigger>
-                            <TooltipContent><p>Lihat undangan</p></TooltipContent>
-                          </Tooltip>
-                          <div className="w-px h-5 bg-border mx-1" />
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Link href={`/user/undangan/${item.id}/overview`} aria-label="Dashboard undangan" className="p-1.5 rounded-lg text-muted-foreground hover:bg-gray-100 hover:text-foreground transition-colors">
-                                <IconAdjustments size={17} />
-                              </Link>
-                            </TooltipTrigger>
-                            <TooltipContent><p>Dashboard undangan</p></TooltipContent>
-                          </Tooltip>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Link href={`/user/undangan/${item.id}/tamu-undangan`} aria-label="Tamu undangan" className="p-1.5 rounded-lg text-muted-foreground hover:bg-gray-100 hover:text-foreground transition-colors">
-                                <IconUsers size={17} />
-                              </Link>
-                            </TooltipTrigger>
-                            <TooltipContent><p>Tamu undangan</p></TooltipContent>
-                          </Tooltip>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Link href={`/user/undangan/${item.id}/kado-pernikahan`} aria-label="Kado pernikahan" className="p-1.5 rounded-lg text-muted-foreground hover:bg-gray-100 hover:text-foreground transition-colors">
-                                <IconGift size={17} />
-                              </Link>
-                            </TooltipTrigger>
-                            <TooltipContent><p>Kado pernikahan</p></TooltipContent>
-                          </Tooltip>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Link href={`/${item.permalink}/scanner`} target="_blank" aria-label="Scanner absensi" className="p-1.5 rounded-lg text-muted-foreground hover:bg-gray-100 hover:text-foreground transition-colors">
-                                <IconScan size={17} />
-                              </Link>
-                            </TooltipTrigger>
-                            <TooltipContent><p>Scanner absensi</p></TooltipContent>
-                          </Tooltip>
-                          {(isAdmin || isOwner) && (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <button aria-label="Duplikat undangan" onClick={() => openDuplicate(item)} className="p-1.5 rounded-lg text-muted-foreground hover:bg-green-soft-kwn hover:text-green-kwn transition-colors">
-                                  <IconCopy size={17} />
-                                </button>
-                              </TooltipTrigger>
-                              <TooltipContent><p>Duplikat undangan</p></TooltipContent>
-                            </Tooltip>
+                        <div role="group" aria-label={`Tindakan untuk ${item.name}`}
+                          className="grid grid-cols-2 gap-2 border-t border-brand-line pt-4 sm:flex sm:flex-wrap lg:shrink-0 lg:border-0 lg:pt-0">
+                          {isCrew ? (
+                            <a href={`/${item.permalink}/scanner`} target="_blank" rel="noopener" className={`${cmsPrimaryButton} col-span-2`}>
+                              <IconScan size={18} aria-hidden="true" /> Scan kehadiran
+                            </a>
+                          ) : (
+                            <Link href={`${base}/cover-pembuka`} prefetch={false} className={`${cmsPrimaryButton} col-span-2`}>
+                              <IconEdit size={18} aria-hidden="true" /> Isi undangan
+                            </Link>
                           )}
-                          {isOwner && (
-                            <>
-                              <div className="w-px h-5 bg-border mx-1" />
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <button aria-label="Edit undangan" onClick={() => openEdit(item)} className="p-1.5 rounded-lg text-muted-foreground hover:bg-yellow-50 hover:text-yellow-700 transition-colors">
-                                    <IconEdit size={17} />
-                                  </button>
-                                </TooltipTrigger>
-                                <TooltipContent><p>Edit undangan</p></TooltipContent>
-                              </Tooltip>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <button aria-label="Hapus undangan" onClick={() => { setSelectedItem(item); setIsOpenDelete(true); }} className="p-1.5 rounded-lg text-muted-foreground hover:bg-red-50 hover:text-red-600 transition-colors">
-                                    <IconTrash size={17} />
-                                  </button>
-                                </TooltipTrigger>
-                                <TooltipContent><p>Hapus undangan</p></TooltipContent>
-                              </Tooltip>
-                            </>
+                          {item.theme?.componentName && (
+                            <a href={`/${item.permalink}/demo`} target="_blank" rel="noopener" className={action}>
+                              <IconExternalLink size={16} aria-hidden="true" /> Pratinjau<span className="sr-only"> (tab baru)</span>
+                            </a>
                           )}
-                        </div>
-
-                        {/* Right: actions — Mobile (dropdown) */}
-                        <div className="flex sm:hidden items-center gap-2 shrink-0 relative">
-                          <Link href={`/${item.permalink}/demo`} target="_blank" className="inline-flex items-center gap-1 text-xs font-medium text-green-kwn border border-green-kwn/40 hover:bg-green-kwn hover:text-white px-2 py-1 rounded-lg transition-colors">
-                            <IconExternalLink size={13} />
-                            Preview
-                          </Link>
-                          <Link href={`/${item.permalink}/scanner`} target="_blank" className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 border border-gray-200 hover:bg-gray-50 px-2 py-1 rounded-lg transition-colors">
-                            <IconScan size={13} />
-                            Scan
-                          </Link>
-                          <button
-                            aria-expanded={openMenuId === item.id}
-                            onClick={() => setOpenMenuId(openMenuId === item.id ? null : item.id)}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 border border-gray-200 hover:bg-gray-50 px-2.5 py-1 rounded-lg transition-colors"
-                          >
-                            Kelola
-                            <IconChevronDown size={13} className={`transition-transform ${openMenuId === item.id ? "rotate-180" : ""}`} />
-                          </button>
-                          {openMenuId === item.id && (
-                            <>
-                              {/* Backdrop */}
-                              <div className="fixed inset-0 z-10" onClick={() => setOpenMenuId(null)} />
-                              {/* Dropdown — anchored to right of the flex wrapper */}
-                              <div className="absolute right-0 bottom-full mb-1 z-20 w-52 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 overflow-hidden">
-                                  <Link href={`/user/undangan/${item.id}/overview`} onClick={() => setOpenMenuId(null)}
-                                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                                    <IconAdjustments size={16} className="text-gray-400" />
-                                    Dashboard
-                                  </Link>
-                                  <Link href={`/user/undangan/${item.id}/tamu-undangan`} onClick={() => setOpenMenuId(null)}
-                                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                                    <IconUsers size={16} className="text-gray-400" />
-                                    Tamu Undangan
-                                  </Link>
-                                  <Link href={`/user/undangan/${item.id}/kado-pernikahan`} onClick={() => setOpenMenuId(null)}
-                                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                                    <IconGift size={16} className="text-gray-400" />
-                                    Kado Pernikahan
-                                  </Link>
-                                  {(isAdmin || isOwner) && (
-                                    <>
-                                      <div className="border-t border-gray-100 my-1" />
-                                      <button onClick={() => { setOpenMenuId(null); openDuplicate(item); }}
-                                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-green-soft-kwn hover:text-green-kwn transition-colors">
-                                        <IconCopy size={16} className="text-gray-400" />
-                                        Duplikat Undangan
-                                      </button>
-                                    </>
-                                  )}
+                          {!isCrew && (
+                            <Link href={`${base}/tamu-undangan`} className={action}>
+                              <IconUsers size={16} aria-hidden="true" /> Kelola tamu
+                            </Link>
+                          )}
+                          <Popover open={openMenuId === item.id} onOpenChange={open => setOpenMenuId(open ? item.id : null)}>
+                            <PopoverTrigger className={`${action} ${!isCrew && item.theme?.componentName ? "col-span-2" : ""}`}>
+                              Lainnya <IconChevronDown size={16} aria-hidden="true" />
+                            </PopoverTrigger>
+                            <PopoverContent align="end" collisionPadding={12} aria-label={`Menu ${item.name}`}
+                              className="max-h-(--radix-popover-content-available-height) w-64 overflow-y-auto rounded-xl border-brand-line p-2 text-brand-ink motion-reduce:animate-none"
+                              onClick={() => setOpenMenuId(null)}>
+                              <Link href={`${base}/overview`} className={menuItem}>
+                                <IconLayoutDashboard size={18} aria-hidden="true" /> Ringkasan dan ucapan
+                              </Link>
+                              {isCrew && (
+                                <Link href={`${base}/tamu-undangan`} className={menuItem}>
+                                  <IconUsers size={18} aria-hidden="true" /> Kelola tamu
+                                </Link>
+                              )}
+                              <Link href={`${base}/kado-pernikahan`} className={menuItem}>
+                                <IconGift size={18} aria-hidden="true" /> Kado pernikahan
+                              </Link>
+                              {!isCrew && (
+                                <a href={`/${item.permalink}/scanner`} target="_blank" rel="noopener" className={menuItem}>
+                                  <IconScan size={18} aria-hidden="true" /> Scan kehadiran
+                                </a>
+                              )}
+                              {(isOwner || isAdmin) && (
+                                <>
+                                  <Separator className="my-1" />
                                   {isOwner && (
-                                    <>
-                                      <div className="border-t border-gray-100 my-1" />
-                                      <button onClick={() => { setOpenMenuId(null); openEdit(item); }}
-                                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-yellow-50 hover:text-yellow-700 transition-colors">
-                                        <IconEdit size={16} className="text-gray-400" />
-                                        Edit Undangan
-                                      </button>
-                                      <button onClick={() => { setOpenMenuId(null); setSelectedItem(item); setIsOpenDelete(true); }}
-                                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors">
-                                        <IconTrash size={16} />
-                                        Hapus Undangan
-                                      </button>
-                                    </>
+                                    <button type="button" className={menuItem} onClick={() => openEdit(item)}>
+                                      <IconLink size={18} aria-hidden="true" /> Ubah nama dan tautan
+                                    </button>
                                   )}
-                                </div>
-                              </>
-                            )}
+                                  <button type="button" className={menuItem} onClick={() => openDuplicate(item)}>
+                                    <IconCopy size={18} aria-hidden="true" /> Duplikat undangan
+                                  </button>
+                                </>
+                              )}
+                              {isOwner && (
+                                <>
+                                  <Separator className="my-1" />
+                                  <button type="button" className={`${menuItem} text-red-700 hover:bg-red-50`}
+                                    onClick={() => { setSelectedItem(item); setIsOpenDelete(true); }}>
+                                    <IconTrash size={18} aria-hidden="true" /> Hapus undangan
+                                  </button>
+                                </>
+                              )}
+                            </PopoverContent>
+                          </Popover>
                         </div>
                       </div>
-
-                      {/* Tema kosong — halaman publiknya tidak akan tampil sampai temanya dipilih */}
-                      {!item.theme?.componentName && (isOwner || isAdmin) && (
-                        <div className="mt-3 pt-3 border-t border-dashed border-amber-300 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                          <div className="flex items-start gap-2 min-w-0">
-                            <IconAlertTriangle size={16} className="text-amber-600 shrink-0 mt-0.5" />
-                            <p className="text-xs text-amber-700">
-                              Tema undangan tidak ada, harap pilih tema sekarang. Undangan ini belum bisa dibuka tamu sampai temanya dipilih.
-                            </p>
-                          </div>
-                          <Button
-                            size="sm"
-                            onClick={() => setThemeFixTarget(item)}
-                            className="shrink-0 bg-amber-500 hover:bg-amber-600 text-white"
-                          >
-                            Pilih Tema Sekarang
-                          </Button>
+                      {!item.theme?.componentName && (
+                        <div className="mt-4 flex flex-col gap-3 border-t border-brand-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+                          <p className="text-sm text-amber-900">
+                            {canFixTheme ? "Pilih tema agar tamu bisa membuka undangan." : "Minta pemilik memilih tema agar undangan bisa dibuka."}
+                          </p>
+                          {canFixTheme && <button type="button" onClick={() => setThemeFixTarget(item)} className={cmsPrimaryButton}>Pilih tema</button>}
                         </div>
                       )}
-                    </div>
+                    </article>
                   );
                 })}
                 {totalListPages > 1 && (
@@ -759,7 +646,7 @@ export default function UndanganListPage() {
               </button>
             )}
             <DialogHeader>
-              <DialogTitle>{selectedItem ? "Edit" : duplicateSource ? "Duplikat" : "Buat"} Undangan</DialogTitle>
+              <DialogTitle>{selectedItem ? "Ubah nama dan tautan" : duplicateSource ? "Duplikat undangan" : "Buat undangan"}</DialogTitle>
               <Separator className="my-2" />
               <DialogDescription />
             </DialogHeader>
@@ -955,24 +842,22 @@ export default function UndanganListPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* ── Dialog: Trakteer ────────────────────────────────────────────────── */}
-      <Dialog open={isOpenTrakteer} onOpenChange={(open) => { if (!open) handleSupportTrakteer(); }}>
-        <DialogContent showCloseButton={false}>
-          <DialogHeader><DialogTitle /><DialogDescription /></DialogHeader>
-          <div className="md:px-8">
-            <div className="text-center pb-5">
-              <div className="text-3xl font-bold text-black">Selamat kamu berhasil membuat undangan!</div>
-              <p className="pt-2">Yuk terus support kami agar dapat terus mengembangkan sistem ini</p>
-            </div>
-            <button
-              type="button"
-              className="w-full flex items-center justify-center gap-2 bg-red-700 text-white px-4 py-2 rounded-full"
-              onClick={handleSupportTrakteer}
-            >
-              <Image src="https://cdn.trakteer.id/images/embed/trbtn-icon.png" alt="" width={100} height={100} className="w-[16px]" />
-              <span>Dukung kami di Trakteer</span>
-            </button>
-          </div>
+      <Dialog open={!!createdUndanganId} onOpenChange={open => { if (!open) setCreatedUndanganId(null); }}>
+        <DialogContent className="max-h-[90svh] overflow-y-auto rounded-2xl text-brand-ink motion-reduce:animate-none sm:max-w-md">
+          <DialogHeader className="text-left">
+            <DialogTitle className="pr-5 font-recoleta-alt text-2xl leading-tight">Undangan berhasil dibuat</DialogTitle>
+            <DialogDescription className="leading-relaxed text-brand-muted">
+              Mulai dengan mengisi nama pengantin dan tanggal pernikahan di sampul. Setelah itu, lengkapi data mempelai dan acara.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <DialogClose className={cmsSecondaryButton}>Nanti saja</DialogClose>
+            {createdUndanganId && (
+              <Link href={`/user/undangan/${createdUndanganId}/cover-pembuka`} prefetch={false} className={cmsPrimaryButton}>
+                Isi undangan <IconArrowRight size={18} aria-hidden="true" />
+              </Link>
+            )}
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
