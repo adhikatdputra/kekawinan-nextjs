@@ -159,9 +159,10 @@ const sections: LegalSection[] = [
         </p>
         <p>
           Server layanan-layanan ini bisa berada di luar Indonesia. Pembelian
-          credit terjadi di Shopee, jadi data pembayaran kamu diatur oleh
-          kebijakan privasi Shopee, bukan oleh kami. Kekawinan tidak pernah
-          menerima nomor kartu atau data pembayaran kamu.
+          credit lewat QRIS diproses oleh Piti. Kami mencatat nominal, jumlah
+          credit, ID pembayaran, dan statusnya untuk menambahkan credit setelah
+          pembayaran lunas. Pembelian voucher di Shopee diproses oleh Shopee.
+          Kekawinan tidak menerima detail rekening atau kredensial pembayaran kamu.
         </p>
         <p>
           Di luar itu, kami hanya membuka data kalau diwajibkan oleh hukum yang

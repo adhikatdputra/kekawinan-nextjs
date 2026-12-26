@@ -5,7 +5,7 @@ import styles from "./home-brand.module.css";
 const faqs = [
   {
     q: "Apakah Kekawinan benar-benar gratis?",
-    a: "Ya, 100% gratis selamanya. Kamu bisa membuat undangan pernikahan digital lengkap — pilih tema, isi konten, kelola tamu, terima RSVP, hingga kirim via WhatsApp — tanpa biaya apapun.",
+    a: "Ada tema gratis untuk membuat undangan, mengelola tamu dan RSVP, serta membagikannya lewat WhatsApp. Beberapa tema membutuhkan credit; jumlahnya terlihat sebelum kamu memilih tema.",
   },
   {
     q: "Berapa banyak tema undangan yang tersedia?",

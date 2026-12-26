@@ -313,6 +313,33 @@ model UserCredit {
   @@map("tbl_user_credits")
 }
 
+model CreditPurchase {
+  id          String    @id @db.VarChar(64)
+  userId      String    @db.VarChar(255)
+  quantity    Int
+  amount      Int
+  paymentId   String?   @unique @db.VarChar(64)
+  checkoutUrl String?
+  returnUrl   String?
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@map("tbl_credit_purchases")
+}
+
+model PitiWebhookReceipt {
+  id          String    @id @db.VarChar(64)
+  purchaseId  String?   @db.VarChar(64)
+  type        String    @db.VarChar(64)
+  body        String
+  signature   String    @db.VarChar(255)
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+
+  @@index([purchaseId])
+  @@map("tbl_piti_webhook_receipts")
+}
+
 model Bank {
   id        String         @id @db.VarChar(64)
   name      String         @db.VarChar(255)

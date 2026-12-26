@@ -74,8 +74,6 @@ import ListPagination from "@/components/pages/undangan/list-pagination";
 import { Loader2, ShoppingBag } from "lucide-react";
 
 
-// Set to true when Shopee credit is ready to launch
-const isShowCredit = false;
 const UNDANGAN_PER_PAGE = 10;
 const action = `${cmsSecondaryButton} px-2 motion-reduce:transition-none sm:px-4`;
 const menuItem = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-brand-mint focus-visible:outline-2 focus-visible:outline-brand-focus";
@@ -376,7 +374,7 @@ export default function UndanganListPage() {
             <p className="mt-4 max-w-[520px] leading-relaxed text-brand-muted">Siapkan undangan, kirim ke tamu, dan pantau kehadiran mereka di sini.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <button type="button" onClick={openCreate} className={cmsPrimaryButton}><IconPlus size={18} aria-hidden="true" />Buat undangan</button>
-              {isShowCredit && !isAdmin && <Button variant="outline" onClick={() => setIsOpenRedeem(true)}><IconTicket size={18} />Tukar kode</Button>}
+              {!isAdmin && <Button variant="outline" onClick={() => setIsOpenRedeem(true)}><IconTicket size={18} />Tukar kode</Button>}
             </div>
           </div>
           <div className="relative isolate mx-auto hidden aspect-[17/12] w-full max-w-[340px] sm:block" aria-hidden="true">
@@ -390,7 +388,7 @@ export default function UndanganListPage() {
         <div className="flex flex-col gap-10">
 
           {/* ── Credit Balance ──────────────────────────────────────────────── */}
-          {isShowCredit && !isAdmin && (
+          {!isAdmin && (
             <div className="flex flex-col gap-4">
               <h2 className="text-2xl font-bold">Credit Kamu</h2>
               {isLoadingCredits ? (
@@ -423,13 +421,10 @@ export default function UndanganListPage() {
                   <div>
                     <p className="font-semibold">Belum punya credit</p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Beli di Shopee, lalu tukar kode yang kamu dapat di sini.
+                      Beli credit lewat QRIS atau tukar kode voucher.
                     </p>
                   </div>
-                  <Button onClick={() => setIsOpenRedeem(true)}>
-                    <IconTicket size={16} />
-                    Tukar Kode
-                  </Button>
+                  <Link href="/user/credit" className={cmsPrimaryButton}>Beli credit</Link>
                 </div>
               )}
             </div>
@@ -604,7 +599,7 @@ export default function UndanganListPage() {
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>Tukar Kode Redeem</DialogTitle>
-            <DialogDescription>Masukkan kode yang kamu terima setelah pembelian di Shopee.</DialogDescription>
+            <DialogDescription>Masukkan kode voucher yang kamu terima.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3">
             <Label>Kode Redeem</Label>

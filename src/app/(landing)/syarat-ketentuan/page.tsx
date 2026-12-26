@@ -100,8 +100,7 @@ const sections: LegalSection[] = [
         <p>
           Sebagian tema bisa dipakai tanpa credit. Tema lain membutuhkan
           credit, sesuai jumlah yang tertera di tema tersebut. Credit
-          didapatkan dengan menukarkan kode redeem yang kamu terima setelah
-          membeli di toko Shopee kami.
+          bisa dibeli lewat QRIS atau didapatkan dengan menukarkan kode redeem.
         </p>
         <ul>
           <li>Satu kode hanya bisa ditukarkan satu kali.</li>
@@ -112,8 +111,8 @@ const sections: LegalSection[] = [
           <li>Credit tidak bisa diuangkan atau dipindahkan ke akun lain.</li>
         </ul>
         <p>
-          Pembayaran dan pengembalian dana untuk pembelian di Shopee mengikuti
-          aturan Shopee. Kalau kode yang kamu terima tidak bisa ditukarkan,
+          Pembayaran QRIS diproses oleh Piti. Pembelian voucher di Shopee mengikuti
+          aturan Shopee. Kalau ada masalah pembayaran atau kode voucher,
           hubungi kami lewat{" "}
           <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
             WhatsApp

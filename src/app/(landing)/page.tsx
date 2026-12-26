@@ -42,7 +42,7 @@ const jsonLd = {
         "@type": "Offer",
         price: "0",
         priceCurrency: "IDR",
-        description: "Gratis selamanya",
+        description: "Tema gratis tersedia",
       },
     },
   ],

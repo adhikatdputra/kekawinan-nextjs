@@ -30,6 +30,7 @@ export async function GET(request: NextRequest) {
     const VALID_STATUSES: RedeemCodeStatus[] = ['UNUSED', 'USED', 'EXPIRED']
 
     const where = {
+      generatedBy: { not: 'PITI' },
       ...(statusFilter && VALID_STATUSES.includes(statusFilter) && { status: statusFilter }),
       ...(packageFilter && VALID_PACKAGE_TYPES.includes(packageFilter) && { packageType: packageFilter }),
     }

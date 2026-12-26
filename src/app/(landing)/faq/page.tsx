@@ -24,11 +24,11 @@ const allFaqs = [
     items: [
       {
         q: "Apakah Kekawinan benar-benar gratis?",
-        a: "Ya, 100% gratis selamanya. Semua fitur inti — buat undangan, pilih tema, kelola tamu, terima RSVP, kirim via WhatsApp — tersedia tanpa biaya. Tidak ada kartu kredit, tidak ada biaya tersembunyi.",
+        a: "Ada tema gratis yang bisa kamu pakai untuk membuat undangan, mengelola tamu dan RSVP, serta membagikannya lewat WhatsApp. Beberapa tema membutuhkan credit; jumlahnya tertera sebelum kamu memilih tema.",
       },
       {
         q: "Apakah ada versi berbayar atau premium?",
-        a: "Saat ini semua fitur Kekawinan tersedia gratis. Kami berkomitmen menjaga undangan digital tetap terjangkau untuk semua pasangan Indonesia.",
+        a: "Ada tema berbayar yang membutuhkan credit. Kami berkomitmen menjaga undangan digital tetap terjangkau untuk semua pasangan Indonesia.",
       },
       {
         q: "Apakah ada iklan di halaman undangan tamu?",

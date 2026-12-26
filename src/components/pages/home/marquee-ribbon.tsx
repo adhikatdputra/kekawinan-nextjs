@@ -4,7 +4,7 @@ import { Heart } from "lucide-react";
 
 const items = [
   "Undangan Digital",
-  "Gratis Selamanya",
+  "Tema Gratis Tersedia",
   "Tema Eksklusif",
   "Kirim via WhatsApp",
   "RSVP Online",

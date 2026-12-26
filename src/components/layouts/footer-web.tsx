@@ -55,7 +55,7 @@ export default function FooterWeb() {
               />
             </Link>
             <p className="mt-5 font-recoleta-alt text-2xl leading-snug font-bold">
-              Undangan pernikahan digital, gratis selamanya.
+              Undangan pernikahan digital dengan pilihan tema gratis.
             </p>
             <p className="mt-3 text-sm leading-[1.8] text-brand-cream/75">
               Pilih tema, isi cerita kalian, lalu bagikan ke orang-orang tersayang lewat WhatsApp.
