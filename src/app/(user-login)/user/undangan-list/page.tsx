@@ -25,12 +25,11 @@ import {
   IconChevronDown,
   IconScan,
   IconCopy,
-  IconCornerRightDown,
   IconArrowsMaximize,
   IconArrowsMinimize,
 } from "@tabler/icons-react";
 import { BrandCharacter } from "@/components/pages/home/brand-visual";
-import { cmsPrimaryButton, cmsSecondaryButton } from "@/components/pages/undangan/cms-ui";
+import { cmsFocusRing, cmsInput, cmsPrimaryButton, cmsSecondaryButton } from "@/components/pages/undangan/cms-ui";
 import ThemeRequiredDialog from "@/components/pages/undangan/theme-required-dialog";
 import PendingData from "@/components/ui/custom/pending-data";
 import Image from "next/image";
@@ -62,16 +61,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
-import { useQuery, useMutation, keepPreviousData } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { TRAKTEER_URL } from "@/frontend/constants/contact";
 import undanganApi from "@/frontend/api/undangan";
 import creditsApi from "@/frontend/api/credits";
 import redeemApi from "@/frontend/api/redeem";
 import themeApi from "@/frontend/api/theme";
-import authApi from "@/frontend/api/auth";
+import profileApi from "@/frontend/api/profile";
 import { Undangan, UserCreditBalance, Theme, UndanganBody } from "@/frontend/interface/undangan";
 import ThemePickerCaption from "@/components/pages/undangan/theme-picker-caption";
 import ListPagination from "@/components/pages/undangan/list-pagination";
 import { Loader2, ShoppingBag } from "lucide-react";
+import InvitationTour, { IconAction, TourButton, useTour } from "@/components/pages/undangan/invitation-tour";
 
 
 // Set to true when Shopee credit is ready to launch
@@ -81,10 +82,13 @@ const action = `${cmsSecondaryButton} px-2 motion-reduce:transition-none sm:px-4
 const menuItem = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-brand-mint focus-visible:outline-2 focus-visible:outline-brand-focus";
 
 export default function UndanganListPage() {
+  const queryClient = useQueryClient();
   const [isLoaded, setIsLoaded] = useState(false);
-  const [createdUndanganId, setCreatedUndanganId] = useState<string | null>(null);
+  const [guide, setGuide] = useState<"auto" | "create" | { actionsFor: string } | null>("auto");
+  const [isOpenTrakteer, setIsOpenTrakteer] = useState(false);
 
   const [isOpen, setIsOpen] = useState(false);
+  const dialogTitle = useRef<HTMLHeadingElement>(null);
   const [isDialogExpanded, setIsDialogExpanded] = useState(false);
   const [selectedItem, setSelectedItem] = useState<Undangan | null>(null);
   const [duplicateSource, setDuplicateSource] = useState<Undangan | null>(null);
@@ -106,14 +110,15 @@ export default function UndanganListPage() {
   const [extendDate, setExtendDate] = useState("");
 
   const { getUser, getUserName } = useAuth();
-  const isAdmin = getUser()?.level === "admin" || getUser()?.level === "superadmin";
+  const user = getUser();
+  const isAdmin = user?.level === "admin" || user?.level === "superadmin";
 
   // ── Queries ──────────────────────────────────────────────────────────────────
 
   const [listPage, setListPage] = useState(1);
   const listTopRef = useRef<HTMLDivElement>(null);
   const { data: undanganPage, isLoading: isLoadingUndangan, refetch: refetchUndangan } = useQuery({
-    queryKey: ["undangan-me", getUser()?.id, listPage],
+    queryKey: ["undangan-me", user?.id, listPage],
     queryFn: () => undanganApi.getMyUndangan({ page: listPage, limit: UNDANGAN_PER_PAGE }),
     select: (data) => data.data.data as { rows: Undangan[]; total_page: number; total_data: number },
     placeholderData: keepPreviousData,
@@ -135,7 +140,7 @@ export default function UndanganListPage() {
   };
 
   const { data: creditData, isLoading: isLoadingCredits, refetch: refetchCredits } = useQuery({
-    queryKey: ["my-credits", getUser()?.id],
+    queryKey: ["my-credits", user?.id],
     queryFn: () => creditsApi.getMyCredits(),
     select: (data) => data.data.data as UserCreditBalance,
     enabled: !isAdmin,
@@ -147,9 +152,9 @@ export default function UndanganListPage() {
     select: (data) => data.data.data?.rows as Theme[],
   });
 
-  const { data: profileData } = useQuery({
-    queryKey: ["profile-me"],
-    queryFn: () => authApi.getMe(),
+  const { data: profileData, isLoading: isLoadingProfile } = useQuery({
+    queryKey: ["user"],
+    queryFn: () => profileApi.getUser(),
     select: (data) => data.data.data as { phone: string | null; fullname: string | null },
     enabled: !isAdmin,
   });
@@ -165,6 +170,25 @@ export default function UndanganListPage() {
     : 0;
 
   const canAfford = balance >= effectiveCost;
+  const isCreating = !selectedItem && !duplicateSource;
+  const needsPhone = !isAdmin && !hasPhone;
+  const createReady = isLoaded && !isLoadingProfile && (guide === "create" || (guide === "auto" && undanganPage?.total_data === 0));
+  // Without a phone number the tour stops at its first step, so that visit doesn't count as seen.
+  const [showCreate, setShowCreate] = useTour("create", user?.id, createReady && !needsPhone);
+  const showGuide = createReady && (guide === "create" || showCreate);
+  const firstOwned = undangan?.find(item => (item.collaboratorRole ?? "OWNER") === "OWNER");
+  const actionTarget = guide === "auto" && listPage === 1
+    ? firstOwned
+    : guide && typeof guide === "object" ? undangan?.find(item => item.id === guide.actionsFor) : undefined;
+  const actionsReady = isLoaded && !isOpenTrakteer && !isOpen && !!actionTarget;
+  const [showActions, setShowActions] = useTour("actions", user?.id, actionsReady);
+  const formGuide = isCreating && showGuide;
+  const formBody = useRef<HTMLDivElement>(null);
+  const closeGuide = () => {
+    setGuide(null);
+    setShowCreate(false);
+    formBody.current?.scrollTo({ top: 0 });
+  };
 
   // ── Mutations ─────────────────────────────────────────────────────────────────
 
@@ -173,8 +197,7 @@ export default function UndanganListPage() {
       undanganApi.updateUndangan(id, data),
     onSuccess: (data) => {
       if (data.data.success) {
-        setIsOpen(false);
-        setSelectedItem(null);
+        handleCancel();
         toast.success("Undangan berhasil diubah");
         refetchUndangan();
       } else {
@@ -206,8 +229,13 @@ export default function UndanganListPage() {
     onSuccess: (data) => {
       if (data.data.success) {
         handleCancel();
-        setCreatedUndanganId(data.data.data.id);
-        refetchUndangan();
+        setGuide({ actionsFor: data.data.data.id });
+        setIsOpenTrakteer(true);
+        setListPage(1);
+        queryClient.invalidateQueries({
+          queryKey: ["undangan-me", user?.id],
+          refetchType: listPage === 1 ? "active" : "none",
+        });
         refetchCredits();
       } else {
         toast.error(data.data.message);
@@ -274,19 +302,19 @@ export default function UndanganListPage() {
     setPermalink(input.replace(/\s+/g, "-").replace(/[^\w-]+/g, "").toLowerCase());
 
   const openCreate = () => {
-    if (!isAdmin && !hasPhone) {
+    if (needsPhone) {
+      setGuide(null);
       setIsOpenPhoneWarning(true);
       return;
     }
     setSelectedItem(null);
     setDuplicateSource(null);
-    setSelectedTheme(null);
-    setName("");
-    setPermalink("");
+    if (showGuide || showCreate) setGuide("create");
     setIsOpen(true);
   };
 
   const openEdit = (item: Undangan) => {
+    setFormErrors({});
     setSelectedItem(item);
     setDuplicateSource(null);
     setSelectedTheme(null);
@@ -296,6 +324,7 @@ export default function UndanganListPage() {
   };
 
   const openDuplicate = (item: Undangan) => {
+    setFormErrors({});
     setSelectedItem(null);
     setDuplicateSource(item);
     setSelectedTheme(null);
@@ -305,6 +334,7 @@ export default function UndanganListPage() {
   };
 
   const handleCancel = () => {
+    if (isCreating) closeGuide();
     setIsOpen(false);
     setIsDialogExpanded(false);
     setSelectedItem(null);
@@ -316,6 +346,7 @@ export default function UndanganListPage() {
   };
 
   const handleSubmit = () => {
+    if (formGuide) closeGuide();
     // Butuh pilih tema saat buat baru / duplikat (bukan edit)
     const needsTheme = !selectedItem;
 
@@ -374,8 +405,13 @@ export default function UndanganListPage() {
               Halo{isLoaded && getUserName() ? <>, <span className="text-brand-leaf">{getUserName()}</span></> : ""}.
             </h1>
             <p className="mt-4 max-w-[520px] leading-relaxed text-brand-muted">Siapkan undangan, kirim ke tamu, dan pantau kehadiran mereka di sini.</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button type="button" onClick={openCreate} className={cmsPrimaryButton}><IconPlus size={18} aria-hidden="true" />Buat undangan</button>
+            <div className="mt-5 flex flex-wrap gap-4">
+              <button type="button" data-tour="create" onClick={openCreate} disabled={isLoadingProfile} className={`${cmsPrimaryButton} scroll-mt-28`}><IconPlus size={18} aria-hidden="true" />Buat undangan</button>
+              {!showGuide && undanganPage && (
+                <button type="button" onClick={() => setGuide("create")} className={`min-h-11 text-sm font-semibold text-brand-green underline underline-offset-4 ${cmsFocusRing}`}>
+                  Lihat panduan
+                </button>
+              )}
               {isShowCredit && !isAdmin && <Button variant="outline" onClick={() => setIsOpenRedeem(true)}><IconTicket size={18} />Tukar kode</Button>}
             </div>
           </div>
@@ -386,6 +422,9 @@ export default function UndanganListPage() {
           </div>
         </div>
       </header>
+      {showGuide && !isOpen && !isOpenPhoneWarning && (
+        <InvitationTour mode="start" needsPhone={needsPhone} onSwitch={openCreate} onClose={closeGuide} />
+      )}
       <div className="mx-auto max-w-[1160px] px-4 pt-8 pb-24 sm:px-6 sm:pt-12">
         <div className="flex flex-col gap-10">
 
@@ -411,7 +450,7 @@ export default function UndanganListPage() {
                       <IconTicket size={16} />
                       Tukar Kode
                     </Button>
-                    <Button onClick={openCreate}>
+                    <Button onClick={openCreate} disabled={isLoadingProfile}>
                       <IconPlus size={16} />
                       Buat Undangan
                     </Button>
@@ -438,9 +477,17 @@ export default function UndanganListPage() {
           {/* ── Daftar Undangan ─────────────────────────────────────────────── */}
           <div className="flex flex-col gap-4">
             <div ref={listTopRef} className="scroll-mt-24">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 className="font-recoleta-alt text-[26px] font-bold">Undangan kalian</h2>
-                <Link href="/faq" className="text-sm text-brand-green underline underline-offset-4">Butuh bantuan?</Link>
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                <h2 className="font-recoleta-alt text-xl font-bold sm:text-[26px]">Undangan kalian</h2>
+                <div className="flex items-center gap-1">
+                  {firstOwned && (
+                    <TourButton onClick={() => {
+                      setGuide({ actionsFor: firstOwned.id });
+                      setShowActions(true);
+                    }} />
+                  )}
+                  <Link href="/faq" className="text-sm text-brand-green underline underline-offset-4">Butuh bantuan?</Link>
+                </div>
               </div>
               {undangan?.some(item => item.collaboratorRole !== "CREW") && (
                 <p className="mt-2 text-sm leading-relaxed text-brand-muted">
@@ -455,13 +502,14 @@ export default function UndanganListPage() {
                 <BrandCharacter character="courier" className="mx-auto mb-6 w-[140px]" />
                 <h3 className="font-recoleta-alt text-2xl font-bold">Buat undangan pertama kalian</h3>
                 <p className="mx-auto mt-3 mb-6 max-w-[420px] leading-relaxed text-brand-muted">Pilih tema, isi detail acara, lalu tambahkan tamu.</p>
-                <button type="button" className={cmsPrimaryButton} onClick={openCreate}><IconPlus size={18} aria-hidden="true" />Buat undangan</button>
+                <button type="button" className={cmsPrimaryButton} onClick={openCreate} disabled={isLoadingProfile}><IconPlus size={18} aria-hidden="true" />Buat undangan</button>
               </div>
             ) : (
               <div className="flex flex-col gap-4">
                 {undangan?.map((item: Undangan) => {
                   const role = item.collaboratorRole ?? "OWNER";
                   const isOwner = role === "OWNER";
+                  const showActionTour = actionsReady && showActions && item === actionTarget;
 
                   const isCrew = role === "CREW";
                   const base = `/user/undangan/${item.id}`;
@@ -476,7 +524,7 @@ export default function UndanganListPage() {
                     <article key={item.id} className="rounded-2xl border border-brand-line bg-white p-4 sm:p-6">
                       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
                         {/* Left: name + meta */}
-                        <div className="flex flex-col gap-1 min-w-0">
+                        <div data-tour={showActionTour ? "details" : undefined} className="flex min-w-0 scroll-mt-24 flex-col gap-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <Link href={`${base}/overview`} className="font-recoleta-alt text-xl font-bold [overflow-wrap:anywhere] hover:underline hover:underline-offset-4">{item.name}</Link>
                             {isExpired(item) &&
@@ -515,22 +563,25 @@ export default function UndanganListPage() {
                               <IconScan size={18} aria-hidden="true" /> Scan kehadiran
                             </a>
                           ) : (
-                            <Link href={`${base}/cover-pembuka`} prefetch={false} className={`${cmsPrimaryButton} col-span-2`}>
+                            <Link data-tour={showActionTour ? "edit" : undefined} href={`${base}/cover-pembuka`} prefetch={false} className={`${cmsPrimaryButton} col-span-2 scroll-mt-24`}>
                               <IconEdit size={18} aria-hidden="true" /> Isi undangan
                             </Link>
                           )}
                           {item.theme?.componentName && (
-                            <a href={`/${item.permalink}/demo`} target="_blank" rel="noopener" className={action}>
+                            <a data-tour={showActionTour ? "preview" : undefined} href={`/${item.permalink}/demo`} target="_blank" rel="noopener" className={`${action} scroll-mt-24`}>
                               <IconExternalLink size={16} aria-hidden="true" /> Pratinjau<span className="sr-only"> (tab baru)</span>
                             </a>
                           )}
                           {!isCrew && (
-                            <Link href={`${base}/tamu-undangan`} className={action}>
+                            <Link data-tour={showActionTour ? "guests" : undefined} href={`${base}/tamu-undangan`} className={`${action} scroll-mt-24`}>
                               <IconUsers size={16} aria-hidden="true" /> Kelola tamu
                             </Link>
                           )}
-                          <Popover open={openMenuId === item.id} onOpenChange={open => setOpenMenuId(open ? item.id : null)}>
-                            <PopoverTrigger className={`${action} ${!isCrew && item.theme?.componentName ? "col-span-2" : ""}`}>
+                          <Popover open={openMenuId === item.id} onOpenChange={open => {
+                            if (open && showActionTour) setShowActions(false);
+                            setOpenMenuId(open ? item.id : null);
+                          }}>
+                            <PopoverTrigger data-tour={showActionTour ? "more" : undefined} className={`${action} scroll-mt-24 ${!isCrew && item.theme?.componentName ? "col-span-2" : ""}`}>
                               Lainnya <IconChevronDown size={16} aria-hidden="true" />
                             </PopoverTrigger>
                             <PopoverContent align="end" collisionPadding={12} aria-label={`Menu ${item.name}`}
@@ -578,6 +629,9 @@ export default function UndanganListPage() {
                           </Popover>
                         </div>
                       </div>
+                      {showActionTour && (
+                        <InvitationTour mode="actions" hasPreview={!!item.theme?.componentName} onClose={() => setShowActions(false)} />
+                      )}
                       {!item.theme?.componentName && (
                         <div className="mt-4 flex flex-col gap-3 border-t border-brand-line pt-4 sm:flex-row sm:items-center sm:justify-between">
                           <p className="text-sm text-amber-900">
@@ -628,76 +682,89 @@ export default function UndanganListPage() {
       <Dialog open={isOpen} onOpenChange={handleCancel}>
         <form>
           <DialogContent
-            className={
-              isDialogExpanded
-                ? "sm:max-w-[96vw] w-[96vw] h-[94vh] grid-rows-[auto_1fr_auto]"
-                : "sm:max-w-[560px]"
-            }
+            showCloseButton={false}
+            onOpenAutoFocus={event => {
+              event.preventDefault();
+              if (!formGuide) dialogTitle.current?.focus();
+            }}
+            className={`max-h-[94dvh] grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-3 rounded-2xl p-4 text-brand-ink data-[state=open]:animate-none motion-reduce:animate-none sm:gap-4 sm:p-6 [@media(max-height:480px)]:gap-2 [@media(max-height:480px)]:p-3 ${isDialogExpanded
+              ? "h-[94dvh] max-w-[96vw] sm:max-w-[96vw]"
+              : "sm:max-w-[560px]"}`}
           >
-            {/* Toggle layar penuh — memudahkan lihat-lihat tema */}
-            {!selectedItem && (
-              <button
-                type="button"
-                onClick={() => setIsDialogExpanded((v) => !v)}
-                aria-label={isDialogExpanded ? "Perkecil" : "Layar penuh"}
-                className="absolute top-4 right-12 rounded-sm p-1 text-muted-foreground opacity-70 transition-opacity hover:opacity-100"
-              >
-                {isDialogExpanded ? <IconArrowsMinimize size={16} /> : <IconArrowsMaximize size={16} />}
-              </button>
-            )}
-            <DialogHeader>
-              <DialogTitle>{selectedItem ? "Ubah nama dan tautan" : duplicateSource ? "Duplikat undangan" : "Buat undangan"}</DialogTitle>
-              <Separator className="my-2" />
-              <DialogDescription />
+            <DialogHeader className="-my-2 flex-row items-center justify-between text-left">
+              <DialogTitle ref={dialogTitle} tabIndex={-1} className="font-recoleta-alt text-lg leading-tight outline-none max-[360px]:text-base sm:text-2xl">
+                {selectedItem ? "Ubah nama dan tautan" : duplicateSource ? "Duplikat undangan" : "Buat undangan"}
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                Isi nama dan tautan undangan{!selectedItem && ", lalu pilih tema"}.
+              </DialogDescription>
+              <div className="-mr-2 flex shrink-0">
+                {isCreating && (
+                  <TourButton onClick={() => setGuide("create")} />
+                )}
+                {!selectedItem && (
+                  <IconAction label={isDialogExpanded ? "Perkecil" : "Layar penuh"} onClick={() => setIsDialogExpanded(v => !v)}>
+                    {isDialogExpanded ? <IconArrowsMinimize size={18} aria-hidden="true" /> : <IconArrowsMaximize size={18} aria-hidden="true" />}
+                  </IconAction>
+                )}
+                <IconAction label="Tutup" onClick={handleCancel}>
+                  <IconX size={18} aria-hidden="true" />
+                </IconAction>
+              </div>
+              {isOpen && formGuide && (
+                <InvitationTour
+                  mode="form"
+                  onClose={closeGuide}
+                  onSwitch={() => {
+                    setIsOpen(false);
+                    setIsDialogExpanded(false);
+                  }}
+                />
+              )}
             </DialogHeader>
-            <div className={`overflow-y-auto w-full grid gap-4 ${isDialogExpanded ? "min-h-0" : "max-h-[65vh]"}`}>
-              <div className="grid gap-3">
+            <div ref={formBody} className={`grid min-h-0 auto-rows-max grid-cols-1 content-start gap-4 overscroll-contain p-2 ${formGuide ? "overflow-hidden after:h-[60dvh]" : "overflow-y-auto"}`}>
+              <div data-tour="name" className="grid scroll-mt-2 gap-2">
                 <Label htmlFor="name">Nama Undangan</Label>
                 <Input
                   id="name"
-                  placeholder="Masukkan nama undangan"
+                  placeholder="Dinda & Rama"
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
                     if (formErrors.name) setFormErrors((p) => ({ ...p, name: undefined }));
                   }}
                   aria-invalid={!!formErrors.name}
-                  className={formErrors.name ? "border-red-500 focus-visible:ring-red-500" : ""}
+                  className={cmsInput}
                 />
                 {formErrors.name && <p className="text-xs text-red-500">{formErrors.name}</p>}
               </div>
-              <div className="grid gap-3">
-                <Label htmlFor="permalink">Input URL Undangan kamu <IconCornerRightDown size={16} /></Label>
-                <div className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border bg-white ${formErrors.permalink ? "border-red-500" : "border-border"}`}>
-                  {/* Browser dots */}
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="w-3 h-3 rounded-full bg-red-400" />
-                    <span className="w-3 h-3 rounded-full bg-yellow-400" />
-                    <span className="w-3 h-3 rounded-full bg-green-400" />
-                  </div>
+              <div data-tour="link" className="grid scroll-mt-2 grid-cols-1 gap-2">
+                <Label htmlFor="permalink">Tautan undangan</Label>
+                <div className={`flex min-h-11 items-center rounded-xl border bg-white px-3 focus-within:border-brand-focus focus-within:ring-2 focus-within:ring-brand-focus/30 ${formErrors.permalink ? "border-red-500" : "border-brand-line"}`}>
                   <div className="flex items-center gap-0 flex-1 min-w-0 text-sm">
                     <span className="text-muted-foreground shrink-0">kekawinan.com/</span>
                     <input
                       id="permalink"
                       type="text"
-                      placeholder="romeo-juliet"
+                      placeholder="dinda-rama"
+                      maxLength={200}
+                      aria-invalid={!!formErrors.permalink}
                       value={permalink}
                       onChange={(e) => {
                         updatePermalink(e.target.value);
                         if (formErrors.permalink) setFormErrors((p) => ({ ...p, permalink: undefined }));
                       }}
-                      className="flex-1 min-w-0 bg-transparent outline-none font-semibold text-green-kwn placeholder:font-normal placeholder:text-muted-foreground/60"
+                      className="min-w-0 flex-1 scroll-my-12 bg-transparent text-base font-semibold text-brand-green outline-none placeholder:font-normal placeholder:text-brand-muted md:text-sm"
                     />
                   </div>
                 </div>
                 {formErrors.permalink && <p className="text-xs text-red-500">{formErrors.permalink}</p>}
               </div>
 
-              {/* Theme picker — hanya saat buat baru (bukan edit) */}
-              {!selectedItem && !isLoadingTheme && (themes?.length ?? 0) > 0 && (
+              {!selectedItem && (
                 <>
                   <Separator className="my-2" />
-                  <div className="grid gap-3">
+                  <div data-tour="theme" className={`grid scroll-mt-2 grid-cols-1 gap-3 ${formGuide ? "max-h-[34dvh] overflow-y-auto overscroll-contain" : ""}`}>
                     <div className="flex items-center justify-between">
                       <Label className={formErrors.theme ? "text-red-500" : ""}>Pilih Tema</Label>
                       {!isAdmin && (
@@ -707,6 +774,11 @@ export default function UndanganListPage() {
                         </span>
                       )}
                     </div>
+                    {(isLoadingTheme || !themes?.length) && (
+                      <p className="text-sm text-brand-muted" role="status">
+                        {isLoadingTheme ? "Memuat tema…" : "Tema belum tersedia. Coba muat ulang halaman."}
+                      </p>
+                    )}
                     {formErrors.theme && <p className="text-xs text-red-500">{formErrors.theme}</p>}
                     <div
                       className={
@@ -791,13 +863,14 @@ export default function UndanganListPage() {
                 </>
               )}
             </div>
-            <Separator className="my-2" />
-            <DialogFooter>
+            <DialogFooter className="flex-row flex-wrap justify-end border-t border-brand-line pt-3">
               <DialogClose asChild>
-                <Button variant="outline" onClick={handleCancel}>Batal</Button>
+                <Button variant="outline" className={`${cmsSecondaryButton} px-3`} onClick={handleCancel}>Batal</Button>
               </DialogClose>
               <Button
                 type="button"
+                data-tour="save"
+                className={`${cmsPrimaryButton} px-3`}
                 disabled={isPendingCreate || isPendingUpdate || isPendingDuplicate}
                 onClick={handleSubmit}
               >
@@ -842,21 +915,27 @@ export default function UndanganListPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={!!createdUndanganId} onOpenChange={open => { if (!open) setCreatedUndanganId(null); }}>
-        <DialogContent className="max-h-[90svh] overflow-y-auto rounded-2xl text-brand-ink motion-reduce:animate-none sm:max-w-md">
-          <DialogHeader className="text-left">
-            <DialogTitle className="pr-5 font-recoleta-alt text-2xl leading-tight">Undangan berhasil dibuat</DialogTitle>
+      <Dialog open={isOpenTrakteer} onOpenChange={setIsOpenTrakteer}>
+        <DialogContent
+          className="max-h-[90svh] overflow-y-auto rounded-2xl text-brand-ink motion-reduce:animate-none sm:max-w-md"
+          onCloseAutoFocus={event => event.preventDefault()}
+        >
+          <BrandCharacter character="gift" className="mx-auto w-24" />
+          <DialogHeader className="sm:text-center">
+            <DialogTitle className="font-recoleta-alt text-2xl leading-tight">Undangan berhasil dibuat!</DialogTitle>
             <DialogDescription className="leading-relaxed text-brand-muted">
-              Mulai dengan mengisi nama pengantin dan tanggal pernikahan di sampul. Setelah itu, lengkapi data mempelai dan acara.
+              Kalau Kekawinan membantu persiapan kalian, yuk dukung kami lewat Trakteer agar kami bisa terus mengembangkan fitur undangan.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="gap-2">
-            <DialogClose className={cmsSecondaryButton}>Nanti saja</DialogClose>
-            {createdUndanganId && (
-              <Link href={`/user/undangan/${createdUndanganId}/cover-pembuka`} prefetch={false} className={cmsPrimaryButton}>
-                Isi undangan <IconArrowRight size={18} aria-hidden="true" />
-              </Link>
-            )}
+          <DialogFooter className="gap-2 sm:justify-center">
+            <DialogClose className={cmsSecondaryButton}>{showActions ? "Lanjut ke tur" : "Tutup"}</DialogClose>
+            <DialogClose asChild>
+              <a href={TRAKTEER_URL} target="_blank" rel="noopener noreferrer"
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red-700 px-4 text-sm font-bold text-white hover:bg-red-800 ${cmsFocusRing}`}>
+                Dukung kami di Trakteer <IconExternalLink size={17} aria-hidden="true" />
+                <span className="sr-only">(buka di tab baru)</span>
+              </a>
+            </DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -939,7 +1018,7 @@ export default function UndanganListPage() {
       </Dialog>
 
       {/* ── Issue Badge ─────────────────────────────────────────────────────── */}
-      {isLoaded && !isAdmin && !hasPhone && !isIssueDismissed && (
+      {isLoaded && !isAdmin && profileData && !hasPhone && !isIssueDismissed && (
         <div className="fixed bottom-6 left-6 z-50">
           <button
             onClick={() => setIsOpenPhoneWarning(true)}

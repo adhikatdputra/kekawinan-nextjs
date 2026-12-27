@@ -18,12 +18,15 @@ export const cmsPrimaryButton = `inline-flex min-h-11 cursor-pointer items-cente
 
 export const cmsSecondaryButton = `inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-brand-line bg-white px-5 text-sm font-bold text-brand-ink transition-colors hover:bg-brand-mint disabled:cursor-not-allowed disabled:opacity-55 ${cmsFocusRing}`;
 
-export function CmsPageHeader({ title, description }: { title: string; description: string }) {
+export function CmsPageHeader({ title, description, action }: { title: string; description: string; action?: React.ReactNode }) {
   return (
     <header className="border-b border-brand-line pb-5">
-      <h1 className="font-recoleta-alt text-[clamp(1.75rem,3vw,2.25rem)] leading-[1.2] font-bold tracking-[-0.02em] text-brand-ink">
-        {title}
-      </h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="font-recoleta-alt text-[clamp(1.75rem,3vw,2.25rem)] leading-[1.2] font-bold tracking-[-0.02em] text-brand-ink">
+          {title}
+        </h1>
+        {action}
+      </div>
       <p className="mt-2 max-w-[640px] leading-[1.7] text-brand-muted">{description}</p>
     </header>
   );
@@ -54,16 +57,18 @@ export function CmsField({
   htmlFor,
   hint,
   optional,
+  tourTarget,
   children,
 }: {
   label: string;
   htmlFor?: string;
   hint?: React.ReactNode;
   optional?: boolean;
+  tourTarget?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid content-start gap-2">
+    <div data-tour={tourTarget} className="grid content-start gap-2 data-[tour]:scroll-mt-3">
       <label htmlFor={htmlFor} className="text-sm font-bold text-brand-ink">
         {label}
         {optional && <span className="ml-1.5 font-normal text-brand-muted">(opsional)</span>}
@@ -80,6 +85,7 @@ export function CmsSaveBar({
   next,
   pending,
   disabled,
+  tourTarget,
   label = "Simpan perubahan",
 }: {
   onSave: (afterSave?: () => void) => void;
@@ -87,12 +93,13 @@ export function CmsSaveBar({
   pending: boolean;
   disabled?: boolean;
   label?: string;
+  tourTarget?: string;
 }) {
   const router = useRouter();
   return (
     <div className="sticky bottom-0 z-10 -mx-4 -mb-4 rounded-b-2xl border-t border-brand-line bg-white/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:-mb-6 sm:px-6">
       {next && <p className="mb-2 text-sm text-brand-muted">Berikutnya <strong className="text-brand-ink">{next.label}</strong></p>}
-      <div className="flex flex-wrap gap-2">
+      <div data-tour={tourTarget} className="flex flex-wrap gap-2 data-[tour]:sm:w-fit">
         {next && (
           <button type="button" className={`${cmsSecondaryButton} px-3 motion-reduce:transition-none`}
             onClick={() => onSave()} disabled={pending || disabled}>

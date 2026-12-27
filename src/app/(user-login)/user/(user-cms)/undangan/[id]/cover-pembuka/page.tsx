@@ -10,6 +10,7 @@ import {
   cmsFileInput,
   cmsSecondaryButton,
 } from "@/components/pages/undangan/cms-ui";
+import InvitationTour, { TourButton } from "@/components/pages/undangan/invitation-tour";
 import { useParams } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import undanganContentApi from "@/frontend/api/undangan-content";
@@ -42,6 +43,8 @@ function formatFileSize(bytes: number) {
 export default function CoverPembukaPage() {
   const params = useParams();
   const id = params.id as string;
+
+  const [showTour, setShowTour] = useState(false);
 
   // Form Data
   const [title, setTitle] = useState<string>("");
@@ -170,13 +173,16 @@ export default function CoverPembukaPage() {
 
   return (
     <div className="flex flex-col gap-6 text-brand-ink">
+      {showTour && <InvitationTour mode="cover" onClose={() => setShowTour(false)} />}
       <CmsPageHeader
         title="Cover pembuka"
+        action={undanganContent && <TourButton label="Lihat panduan sampul" onClick={() => setShowTour(true)} />}
         description="Isi nama pengantin dan tanggal pernikahan. Pilih Simpan & lanjut untuk melengkapi data mempelai."
       />
 
       <CmsSection title="Tanggal & judul">
         <CmsField
+          tourTarget="date"
           label="Tanggal pernikahan"
           htmlFor="date"
           hint={
@@ -191,7 +197,8 @@ export default function CoverPembukaPage() {
             </>
           }
         >
-          <div className="max-w-sm [&_.react-datetime-picker]:w-full [&_.react-datetime-picker__wrapper]:h-11 [&_.react-datetime-picker__wrapper]:rounded-xl [&_.react-datetime-picker__wrapper]:border-brand-line [&_.react-datetime-picker__wrapper]:bg-white [&_.react-datetime-picker__wrapper]:px-2">
+          <div className="max-w-sm [&_.react-datetime-picker]:w-full max-[400px]:text-sm max-[360px]:text-xs
+            max-[400px]:[&_.react-datetime-picker\_\_button]:px-0.5! max-[400px]:[&_.react-datetime-picker\_\_wrapper]:px-0!">
             <DateTimePicker
               onChange={setDateWedding}
               value={date_wedding}
@@ -209,6 +216,7 @@ export default function CoverPembukaPage() {
           </div>
         </CmsField>
         <CmsField
+          tourTarget="title"
           label="Nama pengantin / judul undangan"
           htmlFor="title"
           hint="Contoh: Romeo & Juliet"
@@ -226,6 +234,7 @@ export default function CoverPembukaPage() {
       <CmsSection title="Foto">
         <div className="grid gap-6 lg:grid-cols-2">
           <CmsField
+            tourTarget="thumbnail"
             label="Foto thumbnail"
             hint={
               <>
@@ -251,6 +260,7 @@ export default function CoverPembukaPage() {
             />
           </CmsField>
           <CmsField
+            tourTarget="cover"
             label="Foto cover undangan"
             hint={
               <>
@@ -278,7 +288,7 @@ export default function CoverPembukaPage() {
       </CmsSection>
 
       <CmsSection title="Musik & streaming">
-        <CmsField label="Musik latar" htmlFor="music" optional>
+        <CmsField tourTarget="music" label="Musik latar" htmlFor="music" optional>
           {is_music ? (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <audio
@@ -304,6 +314,7 @@ export default function CoverPembukaPage() {
           )}
         </CmsField>
         <CmsField
+          tourTarget="stream"
           label="Link streaming"
           htmlFor="stream_link"
           optional
@@ -321,6 +332,7 @@ export default function CoverPembukaPage() {
       </CmsSection>
 
       <CmsSaveBar
+        tourTarget="cover-save"
         onSave={handleUpdateUndanganContent}
         pending={isSaving || isUpdating}
         disabled={!undanganContent}

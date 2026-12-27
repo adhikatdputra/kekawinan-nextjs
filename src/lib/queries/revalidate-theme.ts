@@ -6,7 +6,9 @@ import { revalidateUndanganByPermalink } from '@/lib/queries/revalidate-undangan
 // componentName (Theme1 → /theme1/demo), so its cache entry is purged too.
 export function revalidateTheme(componentName: string | null | undefined) {
   try {
-    revalidateTag(THEMES_CACHE_TAG, 'max')
+    // Not 'max': that keeps serving the old list while refreshing, and the page
+    // rebuilt from it is cached with the old themes again.
+    revalidateTag(THEMES_CACHE_TAG, { expire: 0 })
     if (componentName) revalidateUndanganByPermalink(componentName.toLowerCase())
   } catch {
     // Revalidation is best-effort: never fail the mutation because of it.

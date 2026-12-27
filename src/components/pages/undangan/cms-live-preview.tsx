@@ -60,6 +60,7 @@ export default function CmsLivePreview() {
 
   return (
     <aside
+      data-tour="cover-preview"
       aria-label="Preview undangan"
       className="hidden min-[1400px]:flex flex-col items-center gap-3 shrink-0 sticky top-4"
     >
