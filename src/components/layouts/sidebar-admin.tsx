@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { ArrowLeftToLine, LayoutDashboard, UserRoundPlus, SwatchBook, Landmark, Ticket, Settings, Code2, Newspaper } from "lucide-react";
+import { ArrowLeftToLine, LayoutDashboard, UserRoundPlus, SwatchBook, Landmark, Ticket, Settings, Code2, Newspaper, ReceiptText } from "lucide-react";
 import useSession from "@/frontend/hook/useSession";
 import Link from "next/link";
 
@@ -49,6 +49,11 @@ export function AppSidebar() {
       title: "Kode Redeem",
       url: `/admin/redeem-codes`,
       icon: Ticket,
+    },
+    {
+      title: "Pembayaran QRIS",
+      url: `/admin/credit-payments`,
+      icon: ReceiptText,
     },
     {
       title: "Settings",

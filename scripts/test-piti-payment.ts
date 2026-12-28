@@ -34,9 +34,15 @@ const tx = {
   } },
 }
 ;(globalThis as Record<string, unknown>).prisma = {
-  user: { findUnique: async () => ({ level: 'user', status: 'ACTIVE', password: null }) },
+  user: {
+    findUnique: async ({ where }: { where: { id: string } }) => ({ level: where.id === 'admin_1' ? 'admin' : 'user', status: 'ACTIVE', password: null }),
+    findMany: async ({ where }: { where: { id: { in: string[] } } }) => where.id.in.map((id) => ({ id, fullname: `User ${id}`, email: `${id}@example.com` })),
+  },
   setting: { findUnique: async () => ({ value: price }) },
   pitiWebhookReceipt: {
+    groupBy: async ({ where, take }: { where: { purchaseId: { in: string[] }; type: string }; take: number }) =>
+      [...new Set([...receipts.values()].filter((row) => row.type === where.type && where.purchaseId.in.includes(String(row.purchaseId))).map((row) => row.purchaseId))]
+        .slice(0, take).map((purchaseId) => ({ purchaseId })),
     findUnique: async ({ where }: { where: { id: string } }) => receipts.get(where.id) ?? null,
     findFirst: async ({ where }: { where: { purchaseId: string; type: string } }) =>
       [...receipts.values()].find((row) => row.purchaseId === where.purchaseId && row.type === where.type) ?? null,
@@ -58,11 +64,11 @@ const tx = {
       }
       return [...purchases.values()].reverse().find((row) => row.userId === where.userId && !row.paidAt && row.checkoutUrl) ?? null
     },
-    findMany: async ({ where, skip, take }: { where: { userId: string; paymentId: { not: null } }; skip: number; take: number }) =>
-      [...purchases.values()].filter((row) => row.userId === where.userId && row.paymentId)
+    findMany: async ({ where, skip = 0, take }: { where: { userId?: string; paymentId?: { not: null }; id?: { in: string[] } }; skip?: number; take: number }) =>
+      [...purchases.values()].filter((row) => (!where.userId || row.userId === where.userId) && (!where.paymentId || row.paymentId) && (!where.id || where.id.in.includes(String(row.id))))
         .sort((a, b) => (b.createdAt as Date).getTime() - (a.createdAt as Date).getTime()).slice(skip, skip + take),
-    count: async ({ where }: { where: { userId: string; paymentId: { not: null } } }) =>
-      [...purchases.values()].filter((row) => row.userId === where.userId && row.paymentId).length,
+    count: async ({ where }: { where: { userId?: string; paymentId: { not: null } } }) =>
+      [...purchases.values()].filter((row) => (!where.userId || row.userId === where.userId) && row.paymentId).length,
     create: async ({ data }: { data: Record<string, unknown> }) => {
       if (purchases.has(String(data.id))) throw new Prisma.PrismaClientKnownRequestError('duplicate purchase', { code: 'P2002', clientVersion: '6.19.3' })
       const row = { ...data, paymentId: null, checkoutUrl: null, paidAt: null, createdAt: new Date() }
@@ -88,6 +94,44 @@ const tx = {
       credits.length = creditCount
       throw error
     }
+  },
+  $queryRaw: async (query: { strings: readonly string[]; values: unknown[] }) => {
+    const sql = query.strings.join('?')
+    const dates = query.values.filter((value): value is Date => value instanceof Date)
+    const purchaseStatus = (row: Record<string, unknown>) => row.paidAt ? 'paid'
+      : [...receipts.values()].some((receipt) => receipt.purchaseId === row.id && receipt.type === 'payment.expired') ? 'expired'
+        : 'pending'
+    if (sql.includes('SELECT id, status FROM payments') || sql.includes('SELECT COUNT(*)::bigint AS count FROM payments')) {
+      const status = query.values.find((value) => typeof value === 'string' && ['paid', 'expired', 'pending'].includes(value))
+      const rows = [...purchases.values()].filter((row) => row.paymentId && (!status || purchaseStatus(row) === status))
+        .sort((a, b) => (b.createdAt as Date).getTime() - (a.createdAt as Date).getTime() || String(b.id).localeCompare(String(a.id)))
+      if (sql.includes('SELECT COUNT(*)')) return [{ count: BigInt(rows.length) }]
+      const [limit, offset] = query.values.slice(-2) as number[]
+      return rows.slice(offset, offset + limit).map((row) => ({ id: row.id, status: purchaseStatus(row) }))
+    }
+    if (sql.includes('GROUP BY status')) {
+      const counts = new Map<string, bigint>()
+      for (const row of purchases.values()) if (row.paymentId && (row.createdAt as Date) >= dates[0] && (row.createdAt as Date) < dates[1]) {
+        const status = purchaseStatus(row)
+        counts.set(status, (counts.get(status) ?? 0n) + 1n)
+      }
+      return [...counts].map(([status, count]) => ({ status, count }))
+    }
+    if (sql.includes('date_trunc')) {
+      const unit = query.values.find((value) => ['day', 'week', 'month'].includes(String(value)))
+      const buckets = new Map<string, { bucket: string; transactions: bigint; amount: bigint; credits: bigint }>()
+      for (const row of purchases.values()) if (row.paymentId && row.paidAt && (row.paidAt as Date) >= dates[0] && (row.paidAt as Date) < dates[1]) {
+        const date = new Date((row.paidAt as Date).getTime() + 7 * 60 * 60 * 1000)
+        if (unit === 'week') date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7))
+        if (unit === 'month') date.setUTCDate(1)
+        const bucket = date.toISOString().slice(0, 10)
+        const value = buckets.get(bucket) ?? { bucket, transactions: 0n, amount: 0n, credits: 0n }
+        value.transactions++; value.amount += BigInt(Number(row.amount)); value.credits += BigInt(Number(row.quantity))
+        buckets.set(bucket, value)
+      }
+      return [...buckets.values()]
+    }
+    throw new Error(`Unexpected query: ${sql}`)
   },
 }
 
@@ -261,6 +305,76 @@ async function main() {
   assert.equal(historyPage.total_page, 3)
   assert.equal((await (await paymentHistory(signAccessToken({ id: 'user_2', level: 'user' }))).json()).data.total_data, 0)
   assert.equal((await paymentHistory(token, Infinity)).status, 400)
+  const { GET: getAdminPayments } = await import('../src/app/api/admin/credit-payments/route')
+  const adminPayments = (authToken: string, page = 1) => getAdminPayments(new NextRequest(
+    `https://kekawinan.com/api/admin/credit-payments?page=${page}`,
+    { headers: { Authorization: `Bearer ${authToken}` } },
+  ))
+  assert.equal((await adminPayments(token)).status, 403)
+  const adminToken = signAccessToken({ id: 'admin_1', level: 'admin' })
+  const adminPage = (await (await adminPayments(adminToken)).json()).data
+  assert.equal(adminPage.total_data, 9)
+  assert.equal(adminPage.rows.length, 9)
+  assert.equal(adminPage.rows.find((row: { id: string }) => row.id === 'legacy_expired').status, 'pending')
+  const pendingPage = (await (await getAdminPayments(new NextRequest('https://kekawinan.com/api/admin/credit-payments?status=pending', {
+    headers: { Authorization: `Bearer ${adminToken}` },
+  }))).json()).data
+  assert.ok(pendingPage.rows.some((row: { id: string }) => row.id === 'legacy_expired'))
+  assert.equal(adminPage.rows.find((row: { id: string }) => row.id === 'order_1').status, 'paid')
+  assert.equal(adminPage.rows[0].user.email, `${adminPage.rows[0].userId}@example.com`)
+  assert.equal((await adminPayments(adminToken, Infinity)).status, 400)
+  for (let index = 0; index < 2; index++) purchases.set(`extra_${index}`, {
+    id: `extra_${index}`, userId: 'user_6', quantity: 1, amount: 6000,
+    paymentId: `pay_extra_${index}`, paidAt: null, createdAt: new Date(),
+  })
+  const firstAdminPage = (await (await adminPayments(adminToken)).json()).data
+  const secondAdminPage = (await (await adminPayments(adminToken, 2)).json()).data
+  assert.equal(firstAdminPage.total_data, 11)
+  assert.equal(firstAdminPage.rows.length, 10)
+  assert.equal(secondAdminPage.rows.length, 1)
+  assert.equal(secondAdminPage.total_page, 2)
+  const paidOnly = (await (await getAdminPayments(new NextRequest('https://kekawinan.com/api/admin/credit-payments?status=paid', {
+    headers: { Authorization: `Bearer ${adminToken}` },
+  }))).json()).data
+  assert.equal(paidOnly.total_data, 3)
+  assert.ok(paidOnly.rows.every((row: { status: string }) => row.status === 'paid'))
+  const { GET: getReport } = await import('../src/app/api/admin/credit-payments/report/route')
+  const today = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  const report = (await (await getReport(new NextRequest(`https://kekawinan.com/api/admin/credit-payments/report?from=${today}&to=${today}`, {
+    headers: { Authorization: `Bearer ${adminToken}` },
+  }))).json()).data
+  assert.equal(report.revenue, 20_000)
+  assert.equal(report.successfulPayments, 3)
+  assert.equal(report.series.length, 1)
+  assert.equal(report.unit, 'day')
+  const reportRequest = (from: string, to: string, authToken = adminToken) => getReport(new NextRequest(
+    `https://kekawinan.com/api/admin/credit-payments/report?from=${from}&to=${to}`,
+    { headers: { Authorization: `Bearer ${authToken}` } },
+  ))
+  assert.equal((await reportRequest(today, today, token)).status, 403)
+  assert.equal((await reportRequest(today, '2020-01-01')).status, 400)
+  assert.equal((await reportRequest('2020-01-01', today)).status, 400)
+  const weekStart = new Date(`${today}T00:00:00Z`)
+  weekStart.setUTCDate(weekStart.getUTCDate() - ((weekStart.getUTCDay() + 6) % 7))
+  const weekly = (await (await reportRequest(weekStart.toISOString().slice(0, 10), today)).json()).data
+  assert.equal(weekly.unit, 'day')
+  assert.equal(weekly.series.length, Math.round((new Date(`${today}T00:00:00Z`).getTime() - weekStart.getTime()) / 86_400_000) + 1)
+  const monthly = (await (await reportRequest(`${today.slice(0, 7)}-01`, today)).json()).data
+  assert.equal(monthly.unit, 'day')
+  assert.equal(monthly.series.length, Number(today.slice(8)))
+  const longRangeStart = new Date(`${today}T00:00:00Z`)
+  longRangeStart.setUTCDate(longRangeStart.getUTCDate() - 90)
+  assert.equal((await (await reportRequest(longRangeStart.toISOString().slice(0, 10), today)).json()).data.unit, 'week')
+  longRangeStart.setUTCDate(longRangeStart.getUTCDate() - 100)
+  assert.equal((await (await reportRequest(longRangeStart.toISOString().slice(0, 10), today)).json()).data.unit, 'month')
+  purchases.set('expired_only', { id: 'expired_only', userId: 'user_6', quantity: 1, amount: 6000,
+    paymentId: 'pay_expired_only', paidAt: null, createdAt: new Date() })
+  receipts.set('evt_expired_only', { id: 'evt_expired_only', purchaseId: 'expired_only', type: 'payment.expired' })
+  const expiredOnly = (await (await getAdminPayments(new NextRequest('https://kekawinan.com/api/admin/credit-payments?status=expired', {
+    headers: { Authorization: `Bearer ${adminToken}` },
+  }))).json()).data
+  assert.equal(expiredOnly.total_data, 1)
+  assert.equal(expiredOnly.rows[0].id, 'expired_only')
   console.log('Piti checkout, expiration, payment history, and signed webhook receipts ok')
 }
 
