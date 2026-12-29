@@ -5,10 +5,17 @@ Generated with built-in image_gen. Transparent WebP delivery files are optimized
 - `host.webp`: mint clover welcoming guests and presenting the existing phone mockup.
 - `courier.webp`: blue cloud carrying an invitation; used beside the dashboard and sharing steps.
 - `gift.webp`: pink flower holding a gift; used with the existing wishlist phone image.
+- `security.webp`: mint clover holding a lock on the private invitation card.
 
 The homepage retains green for primary actions. Cream, pale blue, and pink section backgrounds connect these characters to the product scenes. Characters are decorative, do not cover controls, and animate once on entering view. Reduced motion disables character movement.
 
 ## Generation prompts
+
+### security
+
+Reference: `host.webp`
+
+Gambar ulang maskot semanggi hijau mint Kekawinan dari referensi dalam pose baru untuk undangan privat. Pertahankan empat kelopak bulat, mata oval hitam berkilau, senyum ramah, tangan dan kaki hijau tua. Ia berdiri memeluk gembok tertutup berwarna kuning keemasan dengan lengkung hijau tua dan lubang kunci berbentuk hati. Wajah dan gembok harus jelas saat kecil. Ilustrasi 2D datar seperti referensi, bayangan minimal, tampak seluruh badan di tengah kanvas persegi dengan sedikit ruang tepi. Latar transparan tanpa teks, bingkai, atau elemen lain.
 
 ### host
 

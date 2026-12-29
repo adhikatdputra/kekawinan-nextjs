@@ -60,6 +60,9 @@ Pola yang sudah tersedia di repo ini, pakai ini alih-alih bikin sendiri:
   untuk kesalahan input.
 - Akses ke satu undangan (owner/kolaborator) lewat `getUndanganAccess` dan
   `isActiveCollaborator` di `src/lib/undangan-access.ts`.
+- Undangan default-nya privat. Halaman atau API publik yang mengirim data undangan
+  wajib mengecek `canViewSlug` (page) atau `canViewUndangan` (API route) dulu, dan
+  link ke halaman tamu harus membawa id tamunya.
 
 **Daftar dan paginasi**
 - `parsePagination(searchParams, allowedSortFields)` di `src/lib/helpers.ts`:

@@ -18,6 +18,7 @@
     "test:invitation-text": "tsx scripts/test-invitation-text.ts",
     "test:google-calendar": "tsx scripts/test-google-calendar.ts",
     "test:admin-access": "tsx scripts/test-admin-access.ts",
+    "test:undangan-private": "tsx scripts/test-undangan-private.ts",
     "migrate-data": "tsx scripts/migrate-data.ts"
   },
   "dependencies": {

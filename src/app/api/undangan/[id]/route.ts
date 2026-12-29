@@ -153,6 +153,32 @@ export async function PUT(request: NextRequest, { params }: Params) {
   }
 }
 
+// PATCH /api/undangan/:id — owner/admin turns the private mode on or off
+export async function PATCH(request: NextRequest, { params }: Params) {
+  const auth = await requireAuth(request)
+  if (auth instanceof NextResponse) return auth
+
+  try {
+    const { id } = await params
+    const { error } = await getOwnedUndangan(id, auth.id, auth.level)
+    if (error) return error
+
+    const { isPrivate } = await request.json()
+    if (typeof isPrivate !== 'boolean') return badRequest('isPrivate must be true or false')
+
+    const updated = await prisma.undangan.update({
+      where: { id },
+      data: { isPrivate },
+      select: { permalink: true, isPrivate: true },
+    })
+    revalidateUndanganByPermalink(updated.permalink)
+
+    return ok(updated, 'Undangan updated')
+  } catch {
+    return serverError()
+  }
+}
+
 // DELETE /api/undangan/:id
 // Cascade delete handles content, gift, gallery, ucapan, tamu (via DB constraints)
 export async function DELETE(request: NextRequest, { params }: Params) {

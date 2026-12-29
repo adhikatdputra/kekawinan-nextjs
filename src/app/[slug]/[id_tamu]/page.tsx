@@ -6,7 +6,8 @@ import {
 } from "@tanstack/react-query";
 import { notFound } from "next/navigation";
 import { UndanganView } from "@/components/pages/undangan/view";
-import { fetchUndanganBySlug } from "@/lib/fetch-undangan";
+import { canViewSlug, fetchUndanganBySlug } from "@/lib/fetch-undangan";
+import PrivateUndangan from "@/components/card/private-undangan";
 import ThemeDemoInfo from "@/components/pages/undangan/theme-demo-info";
 import ThemeDemoPreview from "@/components/pages/undangan/theme-demo-preview";
 import { getThemeDemoContent } from "@/lib/queries/themes-public";
@@ -99,6 +100,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  if (!(await canViewSlug(slug, id_tamu))) {
+    return {
+      title: "Undangan khusus tamu | Kekawinan",
+      description: "Buka undangan ini dari link yang dikirim khusus untukmu.",
+      robots: { index: false, follow: false },
+    };
+  }
+
   // Real invitation page: this is what WhatsApp shows when the link is shared
   const content = data?.data?.content;
   const couple =
@@ -142,6 +151,7 @@ export default async function UndanganPage({ params, searchParams }: Props) {
   // Real 404 status for unknown or inactive invitations (was a 200 soft 404)
   const data = await fetchUndanganBySlug(slug);
   if (!data) notFound();
+  if (!(await canViewSlug(slug, id_tamu))) return <PrivateUndangan />;
 
   const queryClient = new QueryClient();
 

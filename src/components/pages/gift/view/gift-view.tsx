@@ -40,7 +40,7 @@ export default function GiftView({ slug }: { slug: string }) {
     isLoading,
   } = useQuery({
     queryKey: ["undangan-user-page", slug],
-    queryFn: () => undanganUserApi.getUndangan(slug),
+    queryFn: () => undanganUserApi.getUndangan(slug, tamuId),
     select: (data) => data.data as UndanganDetail,
     // Prefetched/hydrated from the server — never refetch on the client.
     staleTime: Infinity,

@@ -79,6 +79,8 @@ model Undangan {
   createdAt     DateTime               @default(now())
   updatedAt     DateTime               @updatedAt
   packageType   PackageType            @default(AKAD)
+  /// true = hanya bisa dibuka lewat link pribadi tamu (src/lib/undangan-private.ts)
+  isPrivate     Boolean                @default(true)
   kado          Kado[]
   loveStories   LoveStory[]
   tamu          Tamu[]

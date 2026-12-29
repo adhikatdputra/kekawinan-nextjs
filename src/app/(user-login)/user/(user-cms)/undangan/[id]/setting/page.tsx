@@ -10,6 +10,7 @@ import {
   cmsTextarea,
   cmsFocusRing,
 } from "@/components/pages/undangan/cms-ui";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { IconRestore } from "@tabler/icons-react";
@@ -31,6 +32,7 @@ import { useParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import undanganContentApi from "@/frontend/api/undangan-content";
 import toast from "react-hot-toast";
+import { useAuth } from "@/frontend/composable/useAuth";
 
 import {
   Select,
@@ -72,6 +74,21 @@ export default function SettingPage() {
     queryKey: ["undangan-detail", id],
     queryFn: () => undanganApi.getUndanganDetail(id),
     select: (data) => data.data.data,
+  });
+
+  const user = useAuth().getUser();
+  const canSetPrivate =
+    !!undangan && (undangan.userId === user?.id || user?.level === "admin" || user?.level === "superadmin");
+
+  const { mutate: setPrivate, isPending: isSavingPrivate } = useMutation({
+    mutationFn: (isPrivate: boolean) => undanganApi.setPrivate(id, isPrivate),
+    onSuccess: (_, isPrivate) => {
+      toast.success(isPrivate ? "Undangan sekarang privat" : "Undangan sekarang terbuka untuk umum");
+      return queryClient.invalidateQueries({ queryKey: ["undangan-detail", id] });
+    },
+    onError: () => {
+      toast.error("Pengaturan privasi gagal diubah");
+    },
   });
 
   const { data: undanganContent, refetch } = useQuery({
@@ -151,8 +168,33 @@ export default function SettingPage() {
     <div className="flex flex-col gap-6 text-brand-ink">
       <CmsPageHeader
         title="Pengaturan"
-        description="Atur gaya teks undangan dan pesan WhatsApp yang dikirim ke tamu."
+        description="Atur privasi, gaya teks undangan, dan pesan WhatsApp yang dikirim ke tamu."
       />
+
+      <CmsSection title="Privasi undangan">
+        <div className="flex items-start gap-3">
+          <Checkbox
+            id="is_private"
+            checked={undangan?.isPrivate ?? true}
+            onCheckedChange={(checked) => setPrivate(checked === true)}
+            disabled={!canSetPrivate || isSavingPrivate}
+            aria-describedby="is_private_hint"
+            className="mt-0.5 size-5 border-brand-muted bg-white data-[state=checked]:border-brand-green data-[state=checked]:bg-brand-green"
+          />
+          <div className="grid gap-1">
+            <label htmlFor="is_private" className="text-sm font-bold">
+              Hanya bisa dibuka lewat link pribadi tamu
+            </label>
+            <p id="is_private_hint" className="text-[13px] leading-relaxed text-brand-muted">
+              Link umum kekawinan.com/{undangan?.permalink ?? "undangan"} hanya terbuka untuk kalian dan
+              kolaborator yang sedang masuk. Matikan kalau mau menyebar satu link umum.{" "}
+              {undangan && !canSetPrivate
+                ? "Hanya pemilik undangan yang bisa mengubah ini."
+                : "Perubahan langsung tersimpan."}
+            </p>
+          </div>
+        </div>
+      </CmsSection>
 
       <CmsSection
         title="Gaya teks undangan"

@@ -55,7 +55,7 @@ export default function UndanganView({
     refetch,
   } = useQuery({
     queryKey: ["undangan-user-page", slug],
-    queryFn: () => undanganUserApi.getUndangan(slug),
+    queryFn: () => undanganUserApi.getUndangan(slug, id_tamu),
     select: (data) => data.data as UndanganDetail,
     // Data is prefetched/hydrated from the server. Never refetch on the client
     // — it would trigger an extra function invocation per visit for no benefit.

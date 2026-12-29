@@ -5,17 +5,20 @@ import {
   QueryClient,
 } from "@tanstack/react-query";
 import { GiftView } from "@/components/pages/gift/view";
-import { fetchUndanganBySlug } from "@/lib/fetch-undangan";
+import { canViewSlug, fetchUndanganBySlug } from "@/lib/fetch-undangan";
+import PrivateUndangan from "@/components/card/private-undangan";
 import Loading from "@/components/layouts/loading";
 
 type Props = {
   params: Promise<{
     slug: string;
   }>;
+  searchParams: Promise<{ id?: string }>;
 };
 
-export default async function UndanganPage({ params }: Props) {
-  const { slug } = await params;
+export default async function UndanganPage({ params, searchParams }: Props) {
+  const [{ slug }, { id: tamuId }] = await Promise.all([params, searchParams]);
+  if (!(await canViewSlug(slug, tamuId))) return <PrivateUndangan />;
 
   const queryClient = new QueryClient();
 

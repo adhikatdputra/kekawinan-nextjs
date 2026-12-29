@@ -20,6 +20,7 @@ import {
 import { toast } from "react-hot-toast";
 import { useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -184,6 +185,9 @@ export default function DialogGift({
   slug: string;
   buttonBg?: string;
 }) {
+  // The gift page of a private invitation only opens with the guest's id
+  const { id_tamu } = useParams<{ id_tamu?: string }>();
+  const guestQuery = id_tamu && id_tamu !== "demo" ? `?id=${encodeURIComponent(id_tamu)}` : "";
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -326,7 +330,7 @@ export default function DialogGift({
 
               {/* Kado spesial button */}
               {giftLength > 0 && (
-                <Link href={`/${slug}/gift`} target="_blank">
+                <Link href={`/${slug}/gift${guestQuery}`} target="_blank">
                   <Button
                     size="sm"
                     className={`w-full rounded-xl h-10 font-semibold text-white hover:opacity-90 transition-opacity ${buttonBg}`}

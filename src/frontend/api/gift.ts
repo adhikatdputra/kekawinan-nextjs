@@ -7,8 +7,8 @@ const giftApi = {
     return axios.get(`/kado/public/${undanganId}`);
   },
   // Public: single kado detail for the guest confirmation page
-  getPublicDetail: (kadoId: string) => {
-    return axios.get(`/kado/public/item/${kadoId}`);
+  getPublicDetail: (kadoId: string, tamu?: string) => {
+    return axios.get(`/kado/public/item/${kadoId}`, { params: { tamu } });
   },
   // Auth: paginated kado list for the CMS
   getData: (undanganId: string, params: Params) => {

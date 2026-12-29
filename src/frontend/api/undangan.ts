@@ -20,6 +20,9 @@ const undanganApi = {
   updateUndangan: (id: string, formData: UndanganBody) => {
     return axios.put(`/undangan/${id}`, formData);
   },
+  setPrivate: (id: string, isPrivate: boolean) => {
+    return axios.patch(`/undangan/${id}`, { isPrivate });
+  },
   deleteUndangan: (id: string) => {
     return axios.delete(`/undangan/${id}`);
   },

@@ -59,6 +59,7 @@ export interface UndanganDetail {
   expired: string;
   themeId: string;
   packageType: 'AKAD' | 'RESEPSI' | 'GRAND';
+  isPrivate: boolean;
   createdAt: string;
   updatedAt: string;
   content: UndanganContent | null;

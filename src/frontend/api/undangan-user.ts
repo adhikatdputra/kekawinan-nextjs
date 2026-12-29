@@ -1,8 +1,9 @@
 import axios from "@/lib/axios";
 
 const undanganUserApi = {
-  getUndangan: async (slug: string) => {
-    const res = await axios.get(`/undangan/public/${slug}`);
+  // tamu = guest id from the personal link; private invitations are refused without it
+  getUndangan: async (slug: string, tamu?: string) => {
+    const res = await axios.get(`/undangan/public/${slug}`, { params: { tamu } });
     return res.data;
   },
   getUndanganDetail: (slug: string) => {

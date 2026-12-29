@@ -43,7 +43,7 @@ export default function GiftDetailView({ id, slug, tamuId }: { id: string; slug:
 
   const { data: giftData, isError, isLoading, refetch } = useQuery({
     queryKey: ["gift-detail", id],
-    queryFn: () => giftApi.getPublicDetail(id),
+    queryFn: () => giftApi.getPublicDetail(id, tamuId),
     select: (data) => data.data.data as Gift,
   });
 
