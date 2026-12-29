@@ -9,6 +9,7 @@ import {
   cmsInput,
   cmsTextarea,
 } from "@/components/pages/undangan/cms-ui";
+import { SAVE_CONTENT_KEY } from "@/components/pages/undangan/trakteer-dialog";
 import { useParams } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import undanganContentApi from "@/frontend/api/undangan-content";
@@ -34,6 +35,7 @@ export default function InformasiAcaraPage() {
   });
 
   const { mutate: updateUndanganContent, isPending: isUpdating } = useMutation({
+    mutationKey: SAVE_CONTENT_KEY,
     mutationFn: (body: object) =>
       undanganContentApi.updateUndanganContent(id, body),
     onSuccess: (data) => {

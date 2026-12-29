@@ -62,7 +62,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { TRAKTEER_URL } from "@/frontend/constants/contact";
+import TrakteerDialog from "@/components/pages/undangan/trakteer-dialog";
 import undanganApi from "@/frontend/api/undangan";
 import creditsApi from "@/frontend/api/credits";
 import redeemApi from "@/frontend/api/redeem";
@@ -541,7 +541,15 @@ export default function UndanganListPage() {
                                 <span className="text-xs bg-red-100 text-red-600 border border-red-200 px-2 py-0.5 rounded-full">Kedaluwarsa</span>
                               ))}
                           </div>
-                          <p className="mb-1.5 text-sm text-brand-muted [overflow-wrap:anywhere]">kekawinan.com/{item.permalink}</p>
+                          <div className="flex flex-wrap items-center gap-x-3 text-sm">
+                            <p className="text-brand-muted [overflow-wrap:anywhere]">kekawinan.com/{item.permalink}</p>
+                            {item.theme?.componentName && (
+                              <a data-tour={showActionTour ? "preview" : undefined} href={`/${item.permalink}/demo`} target="_blank" rel="noopener"
+                                className={`inline-flex min-h-11 scroll-mt-24 items-center gap-1.5 rounded-md font-bold text-brand-green underline underline-offset-4 ${cmsFocusRing} focus-visible:outline-offset-0`}>
+                                Pratinjau <IconExternalLink size={16} aria-hidden="true" /><span className="sr-only"> (tab baru)</span>
+                              </a>
+                            )}
+                          </div>
                           <div className="flex items-center gap-2 flex-wrap">
                             {/* Role chip */}
                             <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${chip}`}>
@@ -567,21 +575,21 @@ export default function UndanganListPage() {
                               <IconEdit size={18} aria-hidden="true" /> Isi undangan
                             </Link>
                           )}
-                          {item.theme?.componentName && (
-                            <a data-tour={showActionTour ? "preview" : undefined} href={`/${item.permalink}/demo`} target="_blank" rel="noopener" className={`${action} scroll-mt-24`}>
-                              <IconExternalLink size={16} aria-hidden="true" /> Pratinjau<span className="sr-only"> (tab baru)</span>
-                            </a>
-                          )}
                           {!isCrew && (
-                            <Link data-tour={showActionTour ? "guests" : undefined} href={`${base}/tamu-undangan`} className={`${action} scroll-mt-24`}>
-                              <IconUsers size={16} aria-hidden="true" /> Kelola tamu
-                            </Link>
+                            <>
+                              <Link data-tour={showActionTour ? "guests" : undefined} href={`${base}/tamu-undangan`} className={`${action} scroll-mt-24`}>
+                                <IconUsers size={16} aria-hidden="true" /> Kelola tamu
+                              </Link>
+                              <a data-tour={showActionTour ? "scan" : undefined} href={`/${item.permalink}/scanner`} target="_blank" rel="noopener" className={`${action} scroll-mt-24`}>
+                                <IconScan size={16} aria-hidden="true" /> Scan kehadiran
+                              </a>
+                            </>
                           )}
                           <Popover open={openMenuId === item.id} onOpenChange={open => {
                             if (open && showActionTour) setShowActions(false);
                             setOpenMenuId(open ? item.id : null);
                           }}>
-                            <PopoverTrigger data-tour={showActionTour ? "more" : undefined} className={`${action} scroll-mt-24 ${!isCrew && item.theme?.componentName ? "col-span-2" : ""}`}>
+                            <PopoverTrigger data-tour={showActionTour ? "more" : undefined} className={`${action} col-span-2 scroll-mt-24`}>
                               Lainnya <IconChevronDown size={16} aria-hidden="true" />
                             </PopoverTrigger>
                             <PopoverContent align="end" collisionPadding={12} aria-label={`Menu ${item.name}`}
@@ -598,11 +606,6 @@ export default function UndanganListPage() {
                               <Link href={`${base}/kado-pernikahan`} className={menuItem}>
                                 <IconGift size={18} aria-hidden="true" /> Kado pernikahan
                               </Link>
-                              {!isCrew && (
-                                <a href={`/${item.permalink}/scanner`} target="_blank" rel="noopener" className={menuItem}>
-                                  <IconScan size={18} aria-hidden="true" /> Scan kehadiran
-                                </a>
-                              )}
                               {(isOwner || isAdmin) && (
                                 <>
                                   <Separator className="my-1" />
@@ -915,30 +918,13 @@ export default function UndanganListPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={isOpenTrakteer} onOpenChange={setIsOpenTrakteer}>
-        <DialogContent
-          className="max-h-[90svh] overflow-y-auto rounded-2xl text-brand-ink motion-reduce:animate-none sm:max-w-md"
-          onCloseAutoFocus={event => event.preventDefault()}
-        >
-          <BrandCharacter character="gift" className="mx-auto w-24" />
-          <DialogHeader className="sm:text-center">
-            <DialogTitle className="font-recoleta-alt text-2xl leading-tight">Undangan berhasil dibuat!</DialogTitle>
-            <DialogDescription className="leading-relaxed text-brand-muted">
-              Kalau Kekawinan membantu persiapan kalian, yuk dukung kami lewat Trakteer agar kami bisa terus mengembangkan fitur undangan.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2 sm:justify-center">
-            <DialogClose className={cmsSecondaryButton}>{showActions ? "Lanjut ke tur" : "Tutup"}</DialogClose>
-            <DialogClose asChild>
-              <a href={TRAKTEER_URL} target="_blank" rel="noopener noreferrer"
-                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red-700 px-4 text-sm font-bold text-white hover:bg-red-800 ${cmsFocusRing}`}>
-                Dukung kami di Trakteer <IconExternalLink size={17} aria-hidden="true" />
-                <span className="sr-only">(buka di tab baru)</span>
-              </a>
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <TrakteerDialog
+        open={isOpenTrakteer}
+        onOpenChange={setIsOpenTrakteer}
+        title="Undangan berhasil dibuat!"
+        closeLabel={showActions ? "Lanjut ke tur" : "Tutup"}
+        onCloseAutoFocus={event => event.preventDefault()}
+      />
 
       {/* ── Dialog: Perpanjang Masa Aktif (admin) ───────────────────────────── */}
       <Dialog open={!!extendTarget} onOpenChange={(open) => { if (!open) setExtendTarget(null); }}>

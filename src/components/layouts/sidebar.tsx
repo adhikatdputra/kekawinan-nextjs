@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useParams, usePathname } from "next/navigation";
 import {
   LayoutDashboard,
@@ -119,7 +120,7 @@ export function AppSidebar() {
     },
     {
       title: "Setting",
-      text: "Sesuaikan sapaan di undangan dan teks pesan WhatsApp yang akan dikirim ke tamu.",
+      text: "Atur siapa yang bisa membuka undangan, sapaan di dalamnya, dan teks pesan WhatsApp untuk tamu.",
       url: `/user/undangan/${id}/setting`,
       icon: Settings,
     },
@@ -132,9 +133,20 @@ export function AppSidebar() {
   });
 
   const isOwner = !!undangan && undangan.userId === userId;
-  const menuReady = !!undangan?.theme && (isMobile ? openMobile : open);
+  // The guest page opens its own tour first, so there this one waits for a click
+  // on its button or for the next page
+  const [menuTourAsked, setMenuTourAsked] = useState(false);
+  const tourAllowed =
+    !!undangan?.theme && (menuTourAsked || pathname !== `/user/undangan/${id}/tamu-undangan`);
+  const menuReady = tourAllowed && (isMobile ? openMobile : open);
   const [showTour, setShowTour] = useTour("menu", userId, menuReady);
   const touring = menuReady && showTour;
+
+  // On a phone the menu starts hidden: open it for the first tour
+  const openForTour = isMobile && tourAllowed && showTour;
+  useEffect(() => {
+    if (openForTour) setOpenMobile(true);
+  }, [openForTour, setOpenMobile]);
 
   const groups = [
     {
@@ -170,7 +182,7 @@ export function AppSidebar() {
               className="h-auto w-[150px]"
             />
           </Link>
-          {undangan?.theme && <TourButton label="Lihat panduan menu" onClick={() => setShowTour(true)} />}
+          {undangan?.theme && <TourButton label="Lihat panduan menu" onClick={() => { setMenuTourAsked(true); setShowTour(true); }} />}
           {touring && (
             <InvitationTour
               mode="menu"
@@ -182,13 +194,20 @@ export function AppSidebar() {
                   text: "Buka undangan di tab baru untuk melihat tampilannya dari sisi tamu. Simpan perubahan dulu agar hasil terbaru terlihat.",
                 },
                 ...groups.flatMap(group => group.items.map(({ title, text }) => ({ target: title, title, text }))),
+                ...(isMobile
+                  ? [{
+                      target: "menu-device",
+                      title: "Lebih nyaman di laptop",
+                      text: "Kalian tetap bisa mengatur undangan dari HP. Tapi untuk mengisi data, mengunggah foto, dan mengelola tamu, kami sarankan pakai laptop atau PC. Cukup masuk dengan akun yang sama.",
+                    }]
+                  : []),
               ]}
             />
           )}
         </SidebarHeader>
         <SidebarContent className={touring ? "gap-1 overflow-hidden" : "gap-1"}>
           <SidebarGroup className="px-4 pt-1 pb-3">
-            <div className="rounded-2xl bg-brand-mint p-4">
+            <div data-tour="menu-device" className="rounded-2xl bg-brand-mint p-4">
               {isLoading ? (
                 <div className="grid gap-2">
                   <Skeleton className="h-5 w-3/4 rounded-md bg-white/70" />

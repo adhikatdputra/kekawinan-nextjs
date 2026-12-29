@@ -33,7 +33,7 @@ export function TourButton({ label = "Lihat panduan", onClick }: { label?: strin
   );
 }
 
-export function useTour(name: "create" | "actions" | "menu", userId: string | undefined, ready: boolean) {
+export function useTour(name: "create" | "actions" | "menu" | "guests", userId: string | undefined, ready: boolean) {
   const key = userId && `kekawinan:tour:${name}:${userId}`;
   const [open, setOpen] = useState(() => {
     if (!key) return false;
@@ -89,7 +89,7 @@ const actionSteps = [
   {
     target: "details",
     title: "Ini undangan kalian",
-    text: "Di bawah nama undangan ada tautan untuk tamu. Tekan nama undangan untuk melihat ringkasan kehadiran dan ucapan yang masuk.",
+    text: "Di bawah nama ada alamat undangan. Setiap tamu nanti mendapat tautan pribadi dari alamat ini. Tekan nama undangan untuk melihat ringkasan kehadiran dan ucapan yang masuk.",
   },
   {
     target: "edit",
@@ -107,9 +107,14 @@ const actionSteps = [
     text: "Di Kelola tamu, tambahkan nama dan nomor WhatsApp tamu. Kalian bisa mengirim undangan dan memantau konfirmasi kehadiran di sana.",
   },
   {
+    target: "scan",
+    title: "Catat tamu yang datang",
+    text: "Di hari acara, buka Scan kehadiran untuk memindai kode QR tamu. Halamannya terbuka di tab baru.",
+  },
+  {
     target: "more",
     title: "Temukan pengaturan lainnya",
-    text: "Buka Lainnya untuk mengubah nama atau tautan undangan, mengatur kado pernikahan, dan memindai kode kehadiran tamu saat acara.",
+    text: "Buka Lainnya untuk melihat ringkasan dan ucapan, mengatur kado pernikahan, atau mengubah nama dan tautan undangan.",
   },
 ];
 
@@ -156,12 +161,45 @@ const coverSteps = [
   },
 ];
 
+const guestSteps = [
+  {
+    target: "guest-add",
+    title: "Tambahkan tamu pertama",
+    text: "Isi nama, nomor WhatsApp, dan jumlah orang yang diundang. Setiap tamu otomatis mendapat tautan pribadi.",
+  },
+  {
+    target: "guest-import",
+    title: "Tamunya banyak? Pakai Excel",
+    text: "Download template, isi satu baris untuk satu tamu, lalu upload di sini. Baris yang gagal bisa dicek di Lihat log import.",
+  },
+  {
+    target: "guest-message",
+    title: "Sesuaikan pesan undangan",
+    text: "Pesan WhatsApp sudah kami siapkan. Tekan Ubah teks pesan kalau kalian ingin memakai kata-kata sendiri.",
+  },
+  {
+    target: "guest-list",
+    title: "Kirim ke tiap tamu",
+    text: "Tamu yang sudah ditambahkan muncul di bawah sini. Tekan ikon WhatsApp di baris tamu untuk mengirim undangan, atau ikon salin untuk membagikan teksnya lewat aplikasi lain.",
+  },
+  {
+    target: "guest-qr",
+    title: "Siapkan QR untuk absensi",
+    text: "Setiap tamu punya kode QR untuk dipindai saat datang. Tekan tombol ini untuk mengunduh semuanya sekaligus.",
+  },
+  {
+    target: "guest-summary",
+    title: "Pantau kabar dari tamu",
+    text: "Lihat berapa tamu yang sudah dikirimi undangan, membukanya, mengisi RSVP, dan hadir di acara.",
+  },
+];
+
 type Props = {
   onClose: () => void;
 } & (
   | { mode: "start" | "form"; needsPhone?: boolean; onSwitch: () => void }
   | { mode: "actions"; hasPreview: boolean }
-  | { mode: "cover" }
+  | { mode: "cover" | "guests" }
   | { mode: "menu"; steps: typeof creationSteps }
 );
 
@@ -172,7 +210,8 @@ export default function InvitationTour(props: Props) {
   if (mode === "actions") steps = actionSteps.filter(step => step.target !== "preview" || props.hasPreview);
   if (mode === "menu") steps = props.steps;
   if (mode === "cover") steps = coverSteps;
-  const label = mode === "menu" ? "Tur menu" : mode === "cover" ? "Tur sampul" : "Tur undangan";
+  if (mode === "guests") steps = guestSteps;
+  const label = mode === "menu" ? "Tur menu" : mode === "cover" ? "Tur sampul" : mode === "guests" ? "Tur tamu" : "Tur undangan";
   const [index, setIndex] = useState(inForm ? 1 : 0);
   const step = steps[index];
   const [side, setSide] = useState<"bottom" | "top" | "right" | "left">("bottom");

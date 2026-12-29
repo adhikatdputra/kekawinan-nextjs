@@ -56,6 +56,22 @@ export async function uploadToCloudinary(
 }
 
 /**
+ * Signed parameters for one direct browser upload of a music file. The API
+ * secret stays here; Cloudinary accepts the signature for one hour.
+ * shortcut: Cloudinary can't sign a size limit, so 10 MB is only checked in the
+ * browser. Use an upload preset with a limit if signed-in users ever abuse it.
+ */
+export function signMusicUpload() {
+  const params = { folder: 'kekawinan/music', timestamp: Math.floor(Date.now() / 1000) }
+  return {
+    ...params,
+    signature: cloudinary.utils.api_sign_request(params, process.env.CLOUDINARY_API_SECRET!),
+    apiKey: process.env.CLOUDINARY_API_KEY!,
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME!,
+  }
+}
+
+/**
  * Delete a file from Cloudinary by its public ID.
  */
 export async function deleteFromCloudinary(

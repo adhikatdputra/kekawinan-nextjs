@@ -10,6 +10,7 @@ import {
   cmsTextarea,
   cmsFocusRing,
 } from "@/components/pages/undangan/cms-ui";
+import { SAVE_CONTENT_KEY } from "@/components/pages/undangan/trakteer-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -98,6 +99,7 @@ export default function SettingPage() {
   });
 
   const { mutate: updateUndanganContent, isPending: isUpdating } = useMutation({
+    mutationKey: SAVE_CONTENT_KEY,
     mutationFn: (body: object) =>
       undanganContentApi.updateUndanganContent(id, body),
     onSuccess: (data) => {

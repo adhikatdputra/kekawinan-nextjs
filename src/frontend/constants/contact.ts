@@ -1,4 +1,4 @@
-export const TRAKTEER_URL = "https://trakteer.id/partnerinaja/tip";
+export const TRAKTEER_URL = "https://trakteer.id/kekawinan/tip";
 
 // wa.me needs the number in international format (62…, no leading 0)
 export const WHATSAPP_NUMBER_DISPLAY = "0857-7219-3242";

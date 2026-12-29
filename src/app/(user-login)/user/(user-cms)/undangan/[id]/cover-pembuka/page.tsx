@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   CmsPageHeader,
   CmsSection,
@@ -10,6 +10,7 @@ import {
   cmsFileInput,
   cmsSecondaryButton,
 } from "@/components/pages/undangan/cms-ui";
+import { SAVE_CONTENT_KEY } from "@/components/pages/undangan/trakteer-dialog";
 import InvitationTour, { TourButton } from "@/components/pages/undangan/invitation-tour";
 import { useParams } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -34,6 +35,8 @@ type Value = ValuePiece | [ValuePiece, ValuePiece];
 type ApiError = { response?: { data?: { message?: string } } };
 
 const MAX_MUSIC_SIZE_MB = 10;
+// Extensions too: some phones report no audio type for M4A or OPUS files
+const MUSIC_ACCEPT = "audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac";
 const MAX_MUSIC_SIZE_BYTES = MAX_MUSIC_SIZE_MB * 1024 * 1024;
 
 function formatFileSize(bytes: number) {
@@ -56,6 +59,11 @@ export default function CoverPembukaPage() {
   const [img_bg_upload, setImgBgUpload] = useState<File | null>(null);
   const [stream_link, setStreamLink] = useState<string>("");
   const [music, setMusic] = useState<File | string | null>(null);
+  // Stable URL: a new one on every render would restart the player
+  const musicSrc = useMemo(
+    () => (music instanceof File ? URL.createObjectURL(music) : music || ""),
+    [music]
+  );
   const [is_music, setIsMusic] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [date_wedding, setDateWedding] = useState<Value | null>(new Date());
@@ -69,12 +77,15 @@ export default function CoverPembukaPage() {
   });
 
   const { mutate: updateUndanganContent, isPending: isUpdating } = useMutation({
+    mutationKey: SAVE_CONTENT_KEY,
     mutationFn: (body: object) =>
       undanganContentApi.updateUndanganContent(id, body),
     onSuccess: (data) => {
       const response = data.data;
       if (response.success) {
         toast.success("Data berhasil diubah");
+        // The tour's backdrop would cover the dialog that opens after a save
+        setShowTour(false);
         refetch();
       } else {
         toast.error(response.message);
@@ -103,6 +114,8 @@ export default function CoverPembukaPage() {
     }
 
     setMusic(file);
+    // Show the player, so it's clear the file was picked
+    setIsMusic(true);
   };
 
   const handleUpdateUndanganContent = async (afterSave?: () => void) => {
@@ -128,8 +141,13 @@ export default function CoverPembukaPage() {
         imgBgUrl = res.data.data.url;
       }
       if (music instanceof File) {
-        const res = await uploadApi.uploadImage(music, "kekawinan/music");
-        musicUrl = res.data.data.url;
+        try {
+          musicUrl = await uploadApi.uploadMusic(music);
+        } catch {
+          toast.error("Musik gagal diunggah. Cek koneksi, atau coba file MP3 atau M4A lain.");
+          setIsSaving(false);
+          return;
+        }
       }
 
       updateUndanganContent({
@@ -146,8 +164,8 @@ export default function CoverPembukaPage() {
       const message = (error as ApiError)?.response?.data?.message;
       toast.error(
         message?.toLowerCase().includes("file size")
-          ? `Ukuran musik terlalu besar. Maksimal ${MAX_MUSIC_SIZE_MB}MB.`
-          : message ?? "Gagal mengupload musik"
+          ? "Ukuran foto terlalu besar. Maksimal 1MB."
+          : message ?? "Gagal mengunggah foto"
       );
       setIsSaving(false);
     }
@@ -288,11 +306,12 @@ export default function CoverPembukaPage() {
       </CmsSection>
 
       <CmsSection title="Musik & streaming">
-        <CmsField tourTarget="music" label="Musik latar" htmlFor="music" optional>
+        <CmsField tourTarget="music" label="Musik latar" htmlFor="music" optional
+          hint={`Format MP3, M4A, AAC, WAV, OGG, OPUS, atau FLAC. Maksimal ${MAX_MUSIC_SIZE_MB} MB.`}>
           {is_music ? (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <audio
-                src={music instanceof File ? URL.createObjectURL(music) : (music || "")}
+                src={musicSrc}
                 controls
                 className="w-full max-w-sm"
               ></audio>
@@ -303,7 +322,7 @@ export default function CoverPembukaPage() {
           ) : (
             <input
               type="file"
-              accept="audio/*"
+              accept={MUSIC_ACCEPT}
               id="music"
               onChange={(e) => {
                 handleMusicChange(e.target.files?.[0] || null);

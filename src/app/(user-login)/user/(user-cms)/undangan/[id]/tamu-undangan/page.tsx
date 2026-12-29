@@ -87,6 +87,9 @@ import undanganTamuApi from "@/frontend/api/undangan-tamu";
 import undanganApi from "@/frontend/api/undangan";
 import tamuBulkApi from "@/frontend/api/tamu-bulk";
 import toast from "react-hot-toast";
+import InvitationTour, { TourButton, useTour } from "@/components/pages/undangan/invitation-tour";
+import { useTrakteerOpen } from "@/components/pages/undangan/trakteer-dialog";
+import { useAuth } from "@/frontend/composable/useAuth";
 import { renderWhatsappMessage } from "@/lib/whatsapp-message";
 
 const focusRing =
@@ -197,6 +200,12 @@ export default function TamuPage() {
     queryFn: () => undanganApi.getUndanganOverview(id),
     select: (data) => data.data.data,
   });
+
+  // Opens by itself on the first visit, after the page has settled and the
+  // dialog from "Simpan & lanjut" on the previous page is closed
+  const trakteerOpen = useTrakteerOpen();
+  const tourReady = !!undangan?.theme && !isLoading && !trakteerOpen;
+  const [showTour, setShowTour] = useTour("guests", useAuth().getUser()?.id, tourReady);
 
   const handleDeleteTamu = () => {
     deleteTamu(selectedItem?.id as string, {
@@ -515,10 +524,14 @@ export default function TamuPage() {
 
   return (
     <div className="flex flex-col gap-8 text-brand-ink">
+      {tourReady && showTour && <InvitationTour mode="guests" onClose={() => setShowTour(false)} />}
       <header className="relative overflow-hidden rounded-2xl bg-brand-sky p-6 sm:p-8 sm:pr-[200px]">
-        <h1 className="font-recoleta-alt text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.2] font-bold tracking-[-0.02em]">
-          Tamu undangan
-        </h1>
+        <div className="flex items-center gap-1">
+          <h1 className="font-recoleta-alt text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.2] font-bold tracking-[-0.02em]">
+            Tamu undangan
+          </h1>
+          <TourButton label="Lihat panduan tamu" onClick={() => setShowTour(true)} />
+        </div>
         <p className="mt-3 max-w-[560px] leading-[1.7] text-brand-muted">
           Tambahkan tamu, kirim undangan lewat WhatsApp, lalu pantau siapa yang
           sudah membuka, RSVP, dan hadir.
@@ -529,7 +542,7 @@ export default function TamuPage() {
         </div>
       </header>
 
-      <section aria-labelledby="ringkasan-heading" className="grid grid-cols-[minmax(0,1fr)] gap-3">
+      <section data-tour="guest-summary" aria-labelledby="ringkasan-heading" className="scroll-mt-4 grid grid-cols-[minmax(0,1fr)] gap-3">
         <h2 id="ringkasan-heading" className="sr-only">Ringkasan tamu</h2>
         <dl className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
           {funnel.map((stat) => {
@@ -592,7 +605,7 @@ export default function TamuPage() {
             Lihat log import
           </Link>
         </div>
-        <ol className="grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <ol data-tour="guest-import" className="scroll-mt-4 grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <li className="flex flex-col gap-3 rounded-xl bg-white p-4">
             <p className="text-sm">
               <span className="font-bold">1. Isi template</span>
@@ -682,7 +695,7 @@ export default function TamuPage() {
 
       <section aria-labelledby="daftar-tamu-heading" className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div>
+          <div data-tour="guest-list" className="scroll-mt-4">
             <h2 id="daftar-tamu-heading" className="font-recoleta-alt text-2xl font-bold">
               Daftar tamu
             </h2>
@@ -691,19 +704,22 @@ export default function TamuPage() {
             </p>
           </div>
           <button
+            data-tour="guest-add"
             type="button"
             onClick={() => {
+              // The tour's backdrop would cover the form
+              setShowTour(false);
               setIsOpen(true);
               setSelectedItem(null);
             }}
-            className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 self-start rounded-xl bg-brand-green px-5 text-sm font-bold text-white transition-colors hover:bg-brand-green-dark lg:self-auto ${focusRing}`}
+            className={`scroll-mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 self-start rounded-xl bg-brand-green px-5 text-sm font-bold text-white transition-colors hover:bg-brand-green-dark lg:self-auto ${focusRing}`}
           >
             <IconPlus size={18} aria-hidden="true" />
             Tambah tamu
           </button>
         </div>
 
-        <div className="flex flex-col gap-2 rounded-xl bg-brand-mint px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div data-tour="guest-message" className="scroll-mt-4 flex flex-col gap-2 rounded-xl bg-brand-mint px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2">
             <IconBrandWhatsapp size={18} className="mt-0.5 shrink-0 text-brand-green" aria-hidden="true" />
             <span>
@@ -813,10 +829,11 @@ export default function TamuPage() {
               </Popover>
             )}
             <Button
+              data-tour="guest-qr"
               variant="outline"
               onClick={handleDownloadAllQr}
               disabled={isDownloadingZip}
-              className="h-11 rounded-xl border-brand-line bg-white font-bold text-brand-ink hover:bg-brand-mint"
+              className="scroll-mt-4 h-11 rounded-xl border-brand-line bg-white font-bold text-brand-ink hover:bg-brand-mint"
             >
               {isDownloadingZip ? (
                 <IconLoader2 size={16} className="animate-spin" aria-hidden="true" />

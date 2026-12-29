@@ -4,6 +4,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layouts/sidebar";
 import ThemeRequiredGate from "@/components/pages/undangan/theme-required-gate";
 import CmsLivePreview from "@/components/pages/undangan/cms-live-preview";
+import { TrakteerAfterSave } from "@/components/pages/undangan/trakteer-dialog";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -24,7 +25,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </div>
         {/* Preview sits beside the form on wide screens (Content Management only) */}
         <div className="mt-2 flex items-start gap-6">
-          <div className="flex-1 min-w-0 rounded-2xl border border-brand-line bg-white p-4 sm:p-6">{children}</div>
+          <div className="flex-1 min-w-0 rounded-2xl border border-brand-line bg-white p-4 sm:p-6">
+            <TrakteerAfterSave>{children}</TrakteerAfterSave>
+          </div>
           <CmsLivePreview />
         </div>
       </main>
