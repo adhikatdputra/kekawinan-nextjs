@@ -5,6 +5,7 @@ import {
   QueryClient,
 } from "@tanstack/react-query";
 import { notFound } from "next/navigation";
+import { DEFAULT_OG_IMAGE } from "@/frontend/constants/meta";
 import { UndanganView } from "@/components/pages/undangan/view";
 import { canViewSlug, fetchUndanganBySlug } from "@/lib/fetch-undangan";
 import PrivateUndangan from "@/components/card/private-undangan";
@@ -31,12 +32,6 @@ async function getDemoTheme(slug: string, id_tamu: string, data: UndanganResult)
   if (theme.componentName.toLowerCase() !== slug) return null;
   return getThemeDemoContent(theme.componentName);
 }
-
-const SITE_OG_IMAGE = {
-  url: "https://www.kekawinan.com/images/og-image.png",
-  width: 1200,
-  height: 630,
-};
 
 // Cloudinary crops the photo to 1200x630 JPG around the faces. WhatsApp shows
 // a large preview card for this ratio, and the JPG is several times smaller
@@ -89,13 +84,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title,
         description,
         url,
-        images: [
-          demoTheme.thumbnail ?? {
-            url: "https://www.kekawinan.com/images/og-image.png",
-            width: 1200,
-            height: 630,
-          },
-        ],
+        images: [demoTheme.thumbnail ?? DEFAULT_OG_IMAGE],
       },
     };
   }
@@ -118,9 +107,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = date
     ? `Kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari pernikahan kami pada ${date}.`
     : "Kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari pernikahan kami.";
-  const image =
-    toShareImage(content?.imgThumbnail) ?? toShareImage(content?.imgBg) ?? SITE_OG_IMAGE;
-  const imageWithAlt = { ...image, alt: couple ? `Foto ${couple}` : "Undangan pernikahan" };
+  const photo = toShareImage(content?.imgThumbnail) ?? toShareImage(content?.imgBg);
+  const image = photo
+    ? { ...photo, alt: couple ? `Foto ${couple}` : "Undangan pernikahan" }
+    : DEFAULT_OG_IMAGE;
 
   return {
     title,
@@ -133,7 +123,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "Kekawinan",
       locale: "id_ID",
       type: "website",
-      images: [imageWithAlt],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",

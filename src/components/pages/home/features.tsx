@@ -27,9 +27,9 @@ const features = [
     img: "/images/features/gift-brand.webp",
   },
   {
-    name: "Nama Tamu Otomatis",
-    desc: "Tiap link undangan menampilkan nama tamu secara personal — buat mereka merasa istimewa.",
-    img: "/images/features/guest-brand.webp",
+    name: "Undangan Privat & Personal",
+    desc: "Dalam mode privat, tamu hanya bisa membuka undangan lewat tautan pribadi. Nama tamu tampil otomatis.",
+    img: "/images/features/private-guest-brand.webp",
   },
   {
     name: "Kirim via WhatsApp Massal",

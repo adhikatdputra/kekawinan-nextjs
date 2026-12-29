@@ -4,7 +4,7 @@ import ReactQueryProvider from "@/lib/tanstack";
 import { GoogleTagManager, GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
-import { home } from "@/frontend/constants/meta";
+import { DEFAULT_OG_IMAGE, home } from "@/frontend/constants/meta";
 const isPreview = process.env.VERCEL_ENV === "preview";
 
 export const metadata: Metadata = {
@@ -37,14 +37,7 @@ export const metadata: Metadata = {
     description: home.description,
     url: "https://www.kekawinan.com",
     siteName: "Kekawinan",
-    images: [
-      {
-        url: "https://www.kekawinan.com/images/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Kekawinan - Buat Undangan Pernikahan Digital Gratis & Mudah",
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
     locale: "id_ID",
     type: "website",
   },
@@ -52,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: home.title,
     description: home.description,
-    images: ["https://www.kekawinan.com/images/og-image.png"],
+    images: [DEFAULT_OG_IMAGE.url],
   },
 };
 
